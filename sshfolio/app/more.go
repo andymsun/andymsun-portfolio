@@ -133,12 +133,7 @@ func (m *Model) renderMore(kind string) (string, bool) {
 			dim("mcp       ") + st.Fg.Render("4 connected, 2 not") + "\n" +
 			dim("tabs      ") + st.Fg.Render(fmt.Sprintf("%d", len(m.tabs))) + "\n" +
 			dim("uptime    ") + st.Fg.Render(humanDuration(time.Since(serverStart))) + "\n" +
-			dim("visitor   ") + st.Fg.Render(fmt.Sprintf("#%d", m.sess.Visitor)) + func() string {
-			if m.sess.Owner {
-				return dim(" · ") + st.Ok.Render("owner key")
-			}
-			return ""
-		}(), true
+			dim("location  ") + st.Fg.Render("original terminal · /home to return"), true
 	case "doctor":
 		rows := []string{
 			ok + dim(" coffee: 2 cups, warm"),

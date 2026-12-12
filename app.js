@@ -231,31 +231,6 @@
     sbPos.textContent = 'Ln ' + l.dataset.ln + ' · ' + (buf ? buf.dataset.file : '');
   });
 
-  /* ── visitor count: one number, shared with the ssh server ─── */
-  // The Go program on ssh.andymsun.com counts ssh sessions; this page asks it
-  // for the total and adds itself once per browser per day.
-  var API = 'https://ssh.andymsun.com/visits';
-  function showVisits(total, you) {
-    if (!total) return;
-    $('#marq-n').textContent = '#' + String(you || total).padStart(6, '0');
-    $('#sb-visits').textContent = total.toLocaleString() + ' visitors';
-  }
-  (function () {
-    if (location.hostname !== 'andymsun.com' && location.hostname !== 'www.andymsun.com') {
-      $('#sb-visits').textContent = 'local';
-      return;
-    }
-    var today = new Date().toDateString(), counted = null, you = 0, cached = 0;
-    try { counted = localStorage.getItem('counted'); you = Number(localStorage.getItem('you') || 0); cached = Number(localStorage.getItem('total') || 0); } catch (e) {}
-    showVisits(cached, you);
-    var post = counted !== today;
-    fetch(API, { method: post ? 'POST' : 'GET', mode: 'cors' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (post && d.you) { you = d.you; try { localStorage.setItem('counted', today); localStorage.setItem('you', String(you)); } catch (e) {} }
-      try { localStorage.setItem('total', String(d.total)); } catch (e) {}
-      showVisits(d.total, you);
-    }).catch(function () { if (!cached) $('#sb-visits').textContent = 'offline'; });
-  })();
-
   /* ── the flashlight, for the yellow dot and `lights` ─────────── */
   var room = $('#room');
   function lightsOff() {

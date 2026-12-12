@@ -8,13 +8,13 @@ import (
 	"sync/atomic"
 )
 
-// The website reads and bumps the same visitor counter as the ssh server, so
-// andymsun.com and `ssh ssh.andymsun.com` show one number. Caddy terminates
-// TLS in front of this; it only ever listens inside the compose network.
+// Optional compatibility endpoint for older clients. Neither portfolio
+// client reads or increments it.
 //
 //	GET  /visits   {"total": n}
 //	POST /visits   counts one web visit, returns {"total": n, "you": n}
 func RunHTTP(addr string) {
+	loadVisits()
 	mux := http.NewServeMux()
 	mux.HandleFunc("/visits", func(w http.ResponseWriter, r *http.Request) {
 		if o := r.Header.Get("Origin"); allowedOrigin(o) {

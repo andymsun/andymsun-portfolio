@@ -19,7 +19,7 @@ type portfolio struct {
 }
 
 func newPortfolio(r *lipgloss.Renderer, s Session) *portfolio {
-	return &portfolio{desk: home.New(r.ColorProfile(), s.Cols, s.Rows, s.Visitor), renderer: r, session: s}
+	return &portfolio{desk: home.New(r.ColorProfile(), s.Cols, s.Rows), renderer: r, session: s}
 }
 
 type minute struct{}

@@ -169,7 +169,7 @@ func (m *Model) page(w, h int) view {
 		}
 	case "status":
 		add(c.accent, "this session")
-		add(c.ink, fmt.Sprintf("visit #%d · %d × %d · %s", m.visitor, m.width, m.height, m.colors.profile.Name()))
+		add(c.ink, fmt.Sprintf("%d × %d · %s", m.width, m.height, m.colors.profile.Name()))
 		add(c.muted, "command history stays in this connection.")
 	case "web", "espresso":
 		add(c.accent, p.Label)

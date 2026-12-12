@@ -11,7 +11,7 @@ var extras = []Page{
 	{ID: "plain", Label: "read in one column", Aliases: []string{"all", "linear", "read", "text"}},
 	{ID: "espresso", Label: "the original espresso machine", Aliases: []string{"machine", "tonic", "opus"}},
 	{ID: "web", Label: "open the website"},
-	{ID: "status", Label: "session details", Aliases: []string{"whoami", "uptime", "visits"}},
+	{ID: "status", Label: "session details", Aliases: []string{"whoami", "dimensions"}},
 	{ID: "classic", Label: "the original terminal", Aliases: []string{"agent", "editor"}},
 	{ID: "feedback", Label: "rate the original terminal"},
 	{ID: "inbox", Label: "feedback · owner only"},

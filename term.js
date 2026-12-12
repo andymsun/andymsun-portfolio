@@ -1,8 +1,8 @@
 // The terminal panel: a small shell that behaves like one. An inline prompt
 // with a block cursor, readline keys, history, tab completion, and a
 // filesystem built from the page itself, so `cat README.md` prints what you
-// are reading and `grep -i redis` finds it. `curl` and `ping` reach the real
-// server; `ssh ssh.andymsun.com` opens a replica of the program on port 22.
+// are reading and `grep -i redis` finds it. `ssh` opens the earlier terminal
+// preview locally.
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]fast\b/.test(location.search);
   var wait = function (ms) { return reduced ? Promise.resolve() : new Promise(function (r) { setTimeout(r, ms); }); };
   var Site = window.Site, Tonic = window.Tonic;
-  var HOST = 'ssh.andymsun.com', API = 'https://ssh.andymsun.com/visits';
+  var HOST = 'ssh.andymsun.com';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function txt(n) { return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }
 
@@ -134,7 +134,7 @@
   var MAN = {
     ls: 'list directory contents.  -a shows dotfiles, -l the long form', cd: 'change directory', cat: 'print a file',
     grep: 'search files.  -i ignores case.  grep -i redis', open: 'jump the editor to a file', ssh: 'connect to ssh.andymsun.com (a replica runs here)',
-    curl: 'fetch a url.  try: curl ssh.andymsun.com/visits', ping: 'measure the real round trip to the server', git: 'status, log, diff, blame',
+    git: 'status, log, diff, blame',
     tree: 'show the directory tree', coffee: 'brew one', tonic: 'make Tonic jump.  tonic --order for andy\'s drink', sl: 'you meant ls'
   };
   var C = {};
@@ -142,7 +142,7 @@
     out('<div class="help">' + [
       ['ls · cd · cat · tree', 'walk the repo (it is this page)'], ['grep -i &lt;word&gt;', 'search everything Andy wrote'],
       ['open &lt;file&gt;', 'jump the editor there'], ['ssh ' + HOST, 'a replica of the real program'],
-      ['curl ' + HOST + '/visits', 'the real visitor count'], ['git status · git log · git diff', 'what changed'],
+      ['git status · git log · git diff', 'what changed'],
       ['claude · codex · agy · opencode', 'swap the agent skin'], ['coffee · coffee status · tonic · sl', 'and so on'],
       ['theme · lights · clear · history', '']
     ].map(function (r) { return '<span class="k">' + r[0] + '</span><span class="d">' + r[1] + '</span>'; }).join('') + '</div>');
@@ -276,13 +276,12 @@
   C.uptime = function () { var s = Math.round(performance.now() / 1000); plain('up ' + (s < 60 ? s + ' secs' : Math.round(s / 60) + ' mins') + ', 1 user, load averages: 0.03 0.02 0.00 (mostly caffeine)'); };
   C.uname = function (a) { plain(a[0] === '-a' ? 'Browser andymsun.com 2026.10 vanilla-js #1 SMP ' + navigator.platform + ' espresso' : 'Browser'); };
   C.neofetch = C.fastfetch = function () {
-    var total = 0; try { total = Number(localStorage.getItem('total') || 0); } catch (e) {}
     var art = ['   ) ) )', '  ( ( (', ' ▗▟█████▙▖', ' ▐███████▌▙', ' ▝▜█████▛▘▛', '  ▀▀▀▀▀▀▀', '', ''];
     var info = [
       '<span class="p-user">andy</span>@<span class="p-user">andymsun.com</span>', '<span class="dim">─────────────────</span>',
       '<span class="k2">OS</span>       your browser', '<span class="k2">Host</span>     andymsun.com + ' + HOST,
       '<span class="k2">Shell</span>    zsh (pretend)', '<span class="k2">Editor</span>   this window', '<span class="k2">Mascot</span>   Tonic (' + Tonic.skinName + ')',
-      '<span class="k2">Visitors</span> ' + (total ? total.toLocaleString() : '…') + ', shared with ssh'
+      '<span class="k2">Room</span>     <a href="index.html">andy@home</a>'
     ];
     out(art.map(function (l, i) { return '<span class="acc">' + esc(l.padEnd(14)) + '</span>' + (info[i] || ''); }).join('\n'), 'pre');
   };
@@ -319,33 +318,6 @@
       var st = li.classList.contains('done') ? '<span class="dim">Z   </span>' : li.dataset.status === 'yellow' ? '<span class="c-warn">T   </span>' : '<span class="c-ok">R   </span>';
       return String(101 + i * 7).padStart(5) + ' ' + st + '  ' + esc(txt($('strong', li)).toLowerCase().replace(/\s+/g, '-'));
     }).join('\n') + '\n<span class="dim">R running · T paused · Z finished</span>', 'pre');
-  };
-  C.curl = async function (a) {
-    var url = (a.filter(function (x) { return x.charAt(0) !== '-'; })[0] || '').replace(/^https?:\/\//, '');
-    if (!url) return plain('curl: try curl ' + HOST + '/visits', 'dim');
-    if (url.replace(/\/$/, '') === HOST + '/visits') {
-      try {
-        var r = await fetch(API, { cache: 'no-store' }), j = await r.text();
-        out('<span class="c-ok">' + esc(j.trim()) + '</span>');
-        plain('(that is the live count from the Go server: ssh sessions plus visits to this page)', 'dim');
-      } catch (e) { plain('curl: (7) Failed to connect to ' + HOST + ' port 443', 'err'); }
-      return;
-    }
-    if (/^(www\.)?andymsun\.com\/?$/.test(url)) return plain('<!DOCTYPE html> … you are looking at it.', 'dim');
-    plain('curl: only ' + HOST + '/visits is reachable from in here', 'dim');
-  };
-  C.ping = async function (a) {
-    var host = a[0] || HOST;
-    if (host !== HOST && host !== 'andymsun.com') return plain('ping: cannot resolve ' + host + ': only ' + HOST + ' answers in here', 'err');
-    plain('PING ' + HOST + ' (178.156.231.94): 56 data bytes');
-    var times = [];
-    for (var i = 0; i < 4 && !abort; i++) {
-      var t0 = performance.now();
-      try { await fetch(API, { cache: 'no-store' }); var ms = performance.now() - t0; times.push(ms); plain('64 bytes from 178.156.231.94: icmp_seq=' + i + ' time=' + ms.toFixed(1) + ' ms'); }
-      catch (e) { plain('Request timeout for icmp_seq ' + i, 'err'); }
-      await wait(600);
-    }
-    if (times.length) plain('--- ' + HOST + ' ping statistics ---\n' + times.length + ' packets received, round-trip min/avg/max = ' + Math.min.apply(null, times).toFixed(1) + '/' + (times.reduce(function (x, y) { return x + y; }, 0) / times.length).toFixed(1) + '/' + Math.max.apply(null, times).toFixed(1) + ' ms (real, over https, from Ashburn)', 'dim');
   };
   C.coffee = C.brew = async function (a) {
     var arg = a.join(' ');
@@ -399,11 +371,8 @@
     var host = (a.filter(function (x) { return x.charAt(0) !== '-'; })[0] || '').replace(/^[^@]*@/, '');
     if (!host) return plain('usage: ssh ' + HOST, 'dim');
     if (host !== HOST && host !== 'andymsun.com') return plain('ssh: Could not resolve hostname ' + host + ': nodename nor servname provided, or not known', 'err');
-    plain('Connecting to ' + HOST + ' (178.156.231.94) port 22…', 'dim'); await wait(450);
-    if (abort) return;
-    var total = 0; try { total = Number(localStorage.getItem('total') || 0); } catch (e) {}
-    out('<div class="welcome"><pre class="cup"><span class="steam">   ) ) )\n   ( ( (</span>\n ▗▟█████▙▖\n ▐███████▌▙\n ▝▜█████▛▘▛\n  ▀▀▀▀▀▀▀</pre><div><p><span class="acc">✻</span> Welcome to <b>andy code</b></p><p class="dim">/help for help, /now for what is running</p><p class="dim">model: andy-3 (third year) · context: 2 cups' + (total ? ' · visitor #' + total.toLocaleString() : '') + '</p></div></div>');
-    out('<span class="dim">A replica running in your browser. The real one has subagents, three skins, and pickers: <button type="button" class="linkish" data-copy>copy the command</button>. /exit or ctrl-d to leave.</span>');
+    out('<div class="welcome"><pre class="cup"><span class="steam">   ) ) )\n   ( ( (</span>\n ▗▟█████▙▖\n ▐███████▌▙\n ▝▜█████▛▘▛\n  ▀▀▀▀▀▀▀</pre><div><p><span class="acc">✻</span> Welcome to <b>andy code</b></p><p class="dim">/help for help, /now for what is running</p><p class="dim">model: andy-3 (third year) · context: 2 cups</p></div></div>');
+    out('<span class="dim">Local preview of the original terminal. To open the room over SSH, <button type="button" class="linkish" data-copy>copy the command</button>. /exit or ctrl-d to leave.</span>');
     mode = 'ssh';
     Tonic.mood('happy', 1000);
   };

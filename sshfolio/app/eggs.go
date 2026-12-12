@@ -17,15 +17,13 @@ import (
 
 // Session is what the server knows about the visitor. Local runs leave it mostly empty.
 type Session struct {
-	User, Addr, Term string
-	Cols, Rows       int
-	Visitor          int64
-	Owner            bool // connected with Andy's own key
+	Term       string
+	Cols, Rows int
+	Owner      bool // connected with Andy's own key
 }
 
 var (
 	serverStart = time.Now()
-	visitsBoot  int64 // sessions since the process started
 	visitsAll   int64 // persisted across restarts in .ssh/visits
 )
 
@@ -39,9 +37,8 @@ func loadVisits() {
 	}
 }
 
-// countVisit bumps both counters and returns the all-time number for this visitor.
+// countVisit is only used by the optional HTTP handler.
 func countVisit() int64 {
-	atomic.AddInt64(&visitsBoot, 1)
 	n := atomic.AddInt64(&visitsAll, 1)
 	_ = os.WriteFile(visitsFile, []byte(strconv.FormatInt(n, 10)+"\n"), 0o644)
 	return n
@@ -327,37 +324,25 @@ func (m *Model) renderEgg(kind string) (string, bool) {
 			k("Terminal") + term + " " + size + "\n" +
 			k("Packages") + "5 (projects)\n" +
 			k("Coffee") + fmt.Sprintf("%d cups\n", m.cups) +
-			k("Sleep") + "N/A\n" +
-			k("Visitors") + fmt.Sprintf("%d since boot, %d all time\n\n", atomic.LoadInt64(&visitsBoot), atomic.LoadInt64(&visitsAll))
+			k("Room") + "ssh.andymsun.com\n\n"
 		var sw string
 		for _, c := range []string{"#d97757", "#7aa2f7", "#9b72cb", "#7fb069", "#facc15", "#f87171", "#e9e4da", "#8a847a"} {
 			sw += m.r.NewStyle().Foreground(lipgloss.Color(c)).Render("███")
 		}
 		return lipgloss.JoinHorizontal(lipgloss.Top, logo, "   ", info+sw), true
 	case "whoami":
-		user, addr := m.sess.User, m.sess.Addr
-		if user == "" {
-			user = "you"
-		}
-		if addr == "" {
-			addr = "this machine"
-		}
 		term := m.sess.Term
 		if term == "" {
 			term = os.Getenv("TERM")
 		}
 		lines := []string{
-			st.Dim.Render("user     ") + st.Fg.Render(user),
-			st.Dim.Render("from     ") + st.Fg.Render(addr),
 			st.Dim.Render("terminal ") + st.Fg.Render(fmt.Sprintf("%s, %d×%d cells", term, m.width, m.height)),
 			st.Dim.Render("skin     ") + st.Fg.Render(m.p.Key),
-			st.Dim.Render("visitor  ") + st.Fg.Render(fmt.Sprintf("#%d all time", m.sess.Visitor)),
 			st.Dim.Render("here for ") + st.Fg.Render(humanDuration(m.uptime())),
 		}
 		return strings.Join(lines, "\n"), true
 	case "uptime":
-		return st.Fg.Render(fmt.Sprintf("up %s · %d sessions since boot · %d all time · load: one cup",
-			humanDuration(time.Since(serverStart)), atomic.LoadInt64(&visitsBoot), atomic.LoadInt64(&visitsAll))), true
+		return st.Fg.Render("up " + humanDuration(time.Since(serverStart))), true
 	case "context":
 		lines := 0
 		for _, t := range m.transcript {

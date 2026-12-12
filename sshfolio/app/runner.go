@@ -26,8 +26,7 @@ var programOptions = []tea.ProgramOption{tea.WithAltScreen()}
 
 // RunTUI runs the agent in the current terminal.
 func RunTUI() {
-	loadVisits()
-	m := newPortfolio(lipgloss.DefaultRenderer(), Session{Visitor: countVisit()})
+	m := newPortfolio(lipgloss.DefaultRenderer(), Session{})
 	if _, err := tea.NewProgram(m, programOptions...).Run(); err != nil {
 		fmt.Println("error:", err)
 		os.Exit(1)
@@ -39,7 +38,7 @@ func RunTUI() {
 func sshHandler(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 	r := bubbletea.MakeRenderer(s)
 	pty, _, _ := s.Pty()
-	sess := Session{User: s.User(), Addr: s.RemoteAddr().String(), Term: pty.Term, Cols: pty.Window.Width, Rows: pty.Window.Height, Visitor: countVisit()}
+	sess := Session{Term: pty.Term, Cols: pty.Window.Width, Rows: pty.Window.Height}
 	if k := s.PublicKey(); k != nil && ownerKey != nil && ssh.KeysEqual(k, ownerKey) {
 		sess.Owner = true
 	}
@@ -54,7 +53,6 @@ func readingMode(next ssh.Handler) ssh.Handler {
 			next(s)
 			return
 		}
-		countVisit()
 		text, ok := home.Read(s.RawCommand())
 		text += "\n"
 		if interactive {
@@ -77,13 +75,12 @@ func loadOwnerKey() {
 	}
 	if k, _, _, _, err := gossh.ParseAuthorizedKey(b); err == nil {
 		ownerKey = k
-		log.Info("owner key loaded", "fingerprint", gossh.FingerprintSHA256(k))
+		log.Info("owner key loaded")
 	}
 }
 
 // RunSSHTUI serves the agent over ssh on HOST:PORT.
 func RunSSHTUI(host, port string) {
-	loadVisits()
 	loadOwnerKey()
 	server, err := wish.NewServer(
 		wish.WithAddress(net.JoinHostPort(host, port)),

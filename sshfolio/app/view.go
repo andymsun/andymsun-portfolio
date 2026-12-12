@@ -147,9 +147,6 @@ func (m Model) View() string {
 
 	// status line
 	l := " " + st.Dimmer.Render("? for shortcuts")
-	if m.sess.Visitor > 0 && !m.booting {
-		l += st.Dimmer.Render(fmt.Sprintf("   visitor #%d", m.sess.Visitor))
-	}
 	var r string
 	switch {
 	case m.status != "":

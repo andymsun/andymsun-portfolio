@@ -14,7 +14,6 @@ import (
 // /inbox when connected with his own key, or with cat over the admin port.
 type Feedback struct {
 	Time     time.Time `json:"time"`
-	Visitor  int64     `json:"visitor"`
 	Skin     string    `json:"skin"`
 	Rating   string    `json:"rating"` // "1" bad, "2" fine, "3" good
 	Comment  string    `json:"comment,omitempty"`
@@ -39,7 +38,7 @@ func (m *Model) finishFeedback(message string) {
 }
 
 func (m *Model) writeFeedback(rating, comment string) error {
-	fb := Feedback{Time: time.Now().UTC(), Visitor: m.sess.Visitor,
+	fb := Feedback{Time: time.Now().UTC(),
 		Skin: m.p.Key, Rating: rating, Comment: strings.TrimSpace(comment), Duration: humanDuration(m.uptime()), Commands: m.cmdCount}
 	b, err := json.Marshal(fb)
 	if err != nil {
@@ -95,8 +94,8 @@ func (m *Model) renderInbox() string {
 		case "2":
 			mark = st.Dim.Render("●")
 		}
-		line := fmt.Sprintf("%s %s  %-4s  #%d · %s · %s · %d cmds",
-			mark, st.Dim.Render(it.Time.Local().Format("Jan 02 15:04")), ratingWord[it.Rating], it.Visitor, it.Skin, it.Duration, it.Commands)
+		line := fmt.Sprintf("%s %s  %-4s · %s · %s · %d cmds",
+			mark, st.Dim.Render(it.Time.Local().Format("Jan 02 15:04")), ratingWord[it.Rating], it.Skin, it.Duration, it.Commands)
 		b.WriteString(line + "\n")
 		if it.Comment != "" {
 			b.WriteString("    " + st.Fg.Render("“"+it.Comment+"”") + "\n")

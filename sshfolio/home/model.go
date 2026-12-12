@@ -39,17 +39,16 @@ type Model struct {
 	choice, recent int
 	history        []string
 	cancelled      time.Time
-	visitor        int64
 }
 
-func New(profile termenv.Profile, w, h int, visitor int64) *Model {
+func New(profile termenv.Profile, w, h int) *Model {
 	input := textinput.New()
 	input.Prompt = ""
 	input.CharLimit = 180
 	input.Cursor.SetMode(cursor.CursorStatic)
 	input.KeyMap.Paste.SetEnabled(false) // never read the server clipboard
 	input.Focus()
-	m := &Model{exhibits: exhibits(), colors: newPalette(profile), input: input, visitor: visitor}
+	m := &Model{exhibits: exhibits(), colors: newPalette(profile), input: input}
 	m.id = "home"
 	m.Resize(w, h)
 	return m
