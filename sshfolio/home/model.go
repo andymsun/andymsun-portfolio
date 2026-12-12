@@ -221,8 +221,8 @@ func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
 
 func (m *Model) scrollBy(delta int) {
 	_, h := m.space()
-	view := m.body(h)
-	m.scroll = min(max(0, len(view.lines)-h), max(0, m.scroll+delta))
+	last := max(0, len(m.body(h).lines)-h)
+	m.scroll = min(last, max(0, min(m.scroll, last)+delta))
 }
 
 func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
@@ -315,6 +315,9 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	}
 	if play := m.exhibits[m.id]; play != nil {
 		if !m.notes {
+			// The page links are only visible in the notes. Let unbound
+			// arrows scroll the exhibit instead of selecting a hidden link.
+			items = nil
 			switch ex := play.(type) {
 			case *pile:
 				if k == "c" {
@@ -374,7 +377,8 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 			return m.open(items[m.selected])
 		}
 	case "pgdown", "pgup", "home", "end":
-		m.scrollBy(map[string]int{"pgdown": h - 1, "pgup": 1 - h, "home": -10000, "end": 10000}[k])
+		step := max(1, h-1)
+		m.scrollBy(map[string]int{"pgdown": step, "pgup": -step, "home": -10000, "end": 10000}[k])
 	case "up", "k", "shift+tab", "down", "j", "tab":
 		delta := 1
 		if k == "up" || k == "k" || k == "shift+tab" {
