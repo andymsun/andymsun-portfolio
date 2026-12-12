@@ -25,6 +25,7 @@ function commandMenu({ pages, go, previous, state, carry, replay, suspend, resum
       page.dataset.label,
       page.querySelector('h1,h2').textContent,
       ...page.dataset.aliases.split('|'),
+      ...[...page.querySelectorAll('.links a')].map((link) => link.getAttribute('href')),
     ]
     return { id: page.id, title: page.dataset.label, aliases: aliases.map(clean), run: () => go(page.id) }
   })

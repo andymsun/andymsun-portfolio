@@ -69,11 +69,11 @@
     "aliases": ["law", "map", "states", "audit"],
     "body": [
       "one question, fifty states. when illinois turns green, did i get an answer or did i get the right answer?",
-      "i built Lawvics for a hackathon at uchicago. it runs a search for each state, then checks the fields, citation format and possible repeals. here i’ve planted errors in sample responses. a green square only tells you which checks passed."
+      "i built Lawvics for a hackathon at uchicago. it searches each state separately. before a result goes on the map, the auditor checks whether the link works, whether the citation has the right format and whether the statute might have been repealed. those are three different questions."
     ],
     "links": [
       {"text": "source on github", "url": "https://github.com/andymsun/lawvics"},
-      {"text": "open lawvics", "url": "https://lawvics.vercel.app"}
+      {"text": "open lawvics", "url": "https://lawvics.vercel.app/"}
     ]
   },
   {

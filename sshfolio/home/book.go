@@ -38,6 +38,11 @@ func init() {
 	if err := json.Unmarshal(source, &book); err != nil {
 		panic(err)
 	}
+	for i, p := range book {
+		for _, link := range p.Links {
+			book[i].Aliases = append(book[i].Aliases, link.URL)
+		}
+	}
 	index = append(book, extras...)
 	for _, page := range index {
 		if page.Label == "" {

@@ -156,3 +156,16 @@
 .actions a.primary { min-height: max(2.6em, 44px); display: inline-flex; align-items: center; text-decoration: none; padding: .35em .72em; }
 .notice a { display: inline-flex; align-items: center; min-height: 2.1em; }
 @media (hover: hover) { .actions a.primary:hover { outline: 1px solid var(--ink); outline-offset: 2px; } }
+.inspection ul { list-style: none; margin-top: .9em; padding: 0; font-size: .92em; }
+.inspection li { padding-block: .09em; }
+.inspection .waiting { color: var(--muted); margin: 0; }
+.inspection .passed b { color: var(--green); }
+.inspection .review { color: var(--accent); }
+.inspection p { min-height: 4.65em; }
+.break-check { display: inline-flex; align-items: center; min-height: 44px; font-size: .91em; }
+#lawvics .more { margin-top: 0; }
+@media (max-width: 52rem) {
+  .inspection ul { display: flex; flex-wrap: wrap; gap: .15em .95em; font-size: .86em; }
+  .inspection p { min-height: 3.1em; }
+  #lawvics .audit { margin-block: 1.2em; }
+}

@@ -44,11 +44,11 @@
     "changes": {
       "MT": {"citation": "missing"},
       "MA": {"repeal": true},
-      "IL": {"answer": ""},
+      "IL": {"repeal": true},
       "IN": {"citation": "TEST WI"},
-      "CA": {"repeal": true},
+      "CA": {"link": false},
       "DE": {"citation": "pending"},
-      "TN": {"answer": ""},
+      "TN": {"link": false},
       "GA": {"repeal": true}
     }
   }

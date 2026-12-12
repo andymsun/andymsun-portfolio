@@ -146,20 +146,30 @@ func (b *courts) view(c *palette, w, h int) view {
 }
 
 type sampleResponse struct {
-	Answer, Citation *string
-	Repeal           bool
+	Link     *bool
+	Citation *string
+	Repeal   bool
+}
+
+func (record sampleResponse) checks(code string) [3]bool {
+	return [3]bool{
+		record.Link == nil || *record.Link,
+		record.Citation == nil || *record.Citation == "TEST "+code,
+		!record.Repeal,
+	}
 }
 
 func inspect(code string) string {
 	record := samples.Lawvics.Changes[code]
-	if record.Answer != nil && *record.Answer == "" {
-		return "the answer field is empty."
+	ok := record.checks(code)
+	if !ok[0] {
+		return "the sample link failed."
 	}
-	if record.Citation != nil && *record.Citation != "TEST "+code {
+	if !ok[1] {
 		return "expected TEST " + code + ", got “" + *record.Citation + "”."
 	}
-	if record.Repeal {
-		return "possible repeal. somebody needs to check the source."
+	if !ok[2] {
+		return "a link can work after a rule is repealed."
 	}
 	return ""
 }
@@ -211,6 +221,9 @@ func (a *audit) key(k string) bool {
 				break
 			}
 		}
+	case "i":
+		a.at = slices.Index(a.states, "IL")
+		a.checked = max(a.checked, (a.at/10+1)*10)
 	case "f":
 		a.review()
 	case "r":
@@ -230,13 +243,13 @@ func (a *audit) view(c *palette, w, h int) view {
 	}
 	var lines []string
 	if h >= 10 {
-		lines = append(lines, c.muted+"synthetic responses · format checks only")
+		lines = append(lines, c.muted+"synthetic records · no legal answers")
 		if h >= 17 {
 			lines = append(lines, "")
 		}
 	}
 	lines = append(lines, c.accent+fmt.Sprintf("%d/50 checked · %d flagged", a.checked, held))
-	if w >= 48 && h >= 15 {
+	if w >= 48 && h >= 18 {
 		i := 0
 		for _, row := range samples.Lawvics.Tiles {
 			line := ""
@@ -269,7 +282,7 @@ func (a *audit) view(c *palette, w, h int) view {
 	if a.at >= a.checked {
 		msg = fmt.Sprintf("waiting for batch %d.", a.at/10+1)
 	} else if msg == "" {
-		msg = "fields present. TEST " + code + " matches. that’s all we checked."
+		msg = "passed all three. you’d still have to read it."
 	}
 	action := fmt.Sprintf("↵ check batch %d", a.checked/10+1)
 	if a.checked == len(a.states) {
@@ -279,13 +292,25 @@ func (a *audit) view(c *palette, w, h int) view {
 		lines = append(lines, "")
 	}
 	lines = append(lines, c.green+action)
+	if a.at < a.checked {
+		labels := []string{"link", "citation format", "repeal"}
+		for i, ok := range samples.Lawvics.Changes[code].checks(code) {
+			mark := "✓ "
+			if !ok {
+				mark = "! "
+			}
+			labels[i] = mark + labels[i]
+		}
+		lines = append(lines, wrap(strings.Join(labels, "   "), w)...)
+	}
 	lines = append(lines, wrap(code+" · "+msg, w)...)
-	hint := "← → inspect   enter check ten   f next flag   r reset   n notes   esc"
+	lines = append(lines, wrap(c.accent+"e  get 2/2 with a wrong answer", w)...)
+	hint := "i illinois   ← → inspect   ↵ check ten   f flag   n notes   esc"
 	if w < 69 {
-		hint = "←→ inspect  ↵ check  f flag  r reset  esc"
+		hint = "i illinois  ↵ check  f flag  r reset  esc"
 	}
 	if w < 42 {
-		hint = "←→  ↵  f flag  esc"
+		hint = "i IL  ↵  f flag  e test  esc"
 	}
 	return view{lines: lines, footer: hint}
 }

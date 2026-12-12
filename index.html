@@ -116,7 +116,7 @@
       <h2 tabindex="-1">lawvics</h2>
 
       <p>one question, fifty states. when illinois turns green, did i get an answer or did i get the right answer?</p>
-      <p>i built Lawvics for a hackathon at uchicago. it runs a search for each state, then checks the fields, citation format and possible repeals. here i’ve planted errors in sample responses. a green square only tells you which checks passed.</p><div class="links"><div><a href="https://github.com/andymsun/lawvics">source on github</a></div><div><a href="https://lawvics.vercel.app">open lawvics</a></div></div>
+      <p>i built Lawvics for a hackathon at uchicago. it searches each state separately. before a result goes on the map, the auditor checks whether the link works, whether the citation has the right format and whether the statute might have been repealed. those are three different questions.</p><div class="links"><div><a href="https://github.com/andymsun/lawvics">source on github</a></div><div><a href="https://lawvics.vercel.app/">open lawvics</a></div></div>
 
     </div>
   </section>
@@ -357,11 +357,11 @@
     "changes": {
       "MT": {"citation": "missing"},
       "MA": {"repeal": true},
-      "IL": {"answer": ""},
+      "IL": {"repeal": true},
       "IN": {"citation": "TEST WI"},
-      "CA": {"repeal": true},
+      "CA": {"link": false},
       "DE": {"citation": "pending"},
-      "TN": {"answer": ""},
+      "TN": {"link": false},
       "GA": {"repeal": true}
     }
   }

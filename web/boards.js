@@ -147,17 +147,23 @@ exhibits.lawvics = function audit(root) {
     .flat()
     .filter((s) => s !== '..')
   function inspect(code) {
-    const record = { answer: 'present', citation: 'TEST ' + code, repeal: false, ...changes[code] }
-    if (!record.answer) return 'the answer field is empty.'
-    if (record.citation !== 'TEST ' + code)
-      return 'expected TEST ' + code + ', got “' + record.citation + '”.'
-    if (record.repeal) return 'possible repeal. somebody needs to check the source.'
-    return ''
+    const row = { link: true, citation: 'TEST ' + code, repeal: false, ...changes[code] }
+    const tests = [
+      ['link opens', row.link, 'the sample link failed.'],
+      [
+        'citation format',
+        row.citation === 'TEST ' + code,
+        'expected TEST ' + code + ', got “' + row.citation + '”.',
+      ],
+      ['repeal check', !row.repeal, 'i can still open a page about a rule that’s no longer in effect.'],
+    ]
+    return { tests, flag: tests.find(([, passed]) => !passed)?.[2] }
   }
+  const byState = Object.fromEntries(states.map((s) => [s, inspect(s)]))
   let checked = 0,
     at = 0
   root.innerHTML = `
-    <div class="caption">synthetic responses · format checks only · no legal answers</div>
+    <div class="caption">sample data · no live lookups or legal answers</div>
     <div class="audit">
       <div><div class="tiles" role="group" aria-label="State results">
         ${tiles
@@ -170,21 +176,23 @@ exhibits.lawvics = function audit(root) {
           .join('')}
       </div><div class="legend"><span>· waiting</span><span>✓ passed</span><span>! review</span></div></div>
       <div class="inspection">
-        <div role="status"><h3></h3><p></p></div>
+        <div role="status"><h3></h3><ul></ul><p></p></div>
         <div class="actions">
-          <button class="primary"></button><button class="flagged">next flag</button><button class="restart">reset</button>
+          <button class="illinois primary">try illinois</button><button class="batch"></button>
+          <button class="flagged">next flag</button><button class="restart">reset</button>
         </div>
       </div>
     </div>
-    <div class="footnote">← → inspect a state · enter checks ten · f jumps to a flag</div>`
+    <div class="footnote">← → inspect · enter checks ten · f next flag · i illinois</div>
+    <a class="break-check" href="#research">i can get 2/2 with a wrong answer. can you?</a>`
   const buttons = [...root.querySelectorAll('.tiles button')]
-  const next = root.querySelector('.primary'),
+  const next = root.querySelector('.batch'),
     flag = root.querySelector('.flagged')
   function render(focus = false) {
     let held = 0
     buttons.forEach((button, i) => {
       const code = states[i]
-      const state = i >= checked ? 'waiting' : inspect(code) ? 'review' : 'passed'
+      const state = i >= checked ? 'waiting' : byState[code].flag ? 'review' : 'passed'
       if (state === 'review') held++
       button.dataset.status = state
       button.setAttribute('aria-pressed', i === at)
@@ -193,12 +201,22 @@ exhibits.lawvics = function audit(root) {
     })
     root.querySelector('.inspection h3').textContent = checked + '/50 checked · ' + held + ' flagged'
     const code = states[at]
+    const record = byState[code]
+    root.querySelector('.inspection ul').innerHTML = record.tests
+      .map(([label, ok]) => {
+        const symbol = at >= checked ? '·' : ok ? '✓' : '!'
+        const status = at >= checked ? 'waiting' : ok ? 'passed' : 'review'
+        return `<li class="${status}"><b aria-hidden="true">${symbol}</b> ${label}<span class="visually-hidden"> ${status}</span></li>`
+      })
+      .join('')
     const why =
       at >= checked
-        ? 'still waiting for batch ' + (Math.floor(at / 10) + 1) + '.'
-        : inspect(code) ||
-          'all fields present. TEST ' + code + ' matches. that’s as far as this check goes.'
+        ? 'waiting for batch ' + (Math.floor(at / 10) + 1) + '.'
+        : record.flag || 'passed all three. you’d still have to read it.'
     root.querySelector('.inspection p').textContent = code + ' · ' + why
+    const inspectIL = code === 'IL' && at < checked
+    root.querySelector('.illinois').hidden = inspectIL
+    next.classList.toggle('primary', inspectIL)
     next.textContent = checked === 50 ? 'review flags' : 'check batch ' + (1 + checked / 10)
     flag.disabled = !held
     flag.hidden = checked === 50
@@ -207,7 +225,7 @@ exhibits.lawvics = function audit(root) {
   function review() {
     for (let i = 1; i <= checked; i++) {
       const n = (at + i) % checked
-      if (inspect(states[n])) {
+      if (byState[states[n]].flag) {
         at = n
         render()
         return
@@ -220,7 +238,7 @@ exhibits.lawvics = function audit(root) {
     checked += 10
     at = first
     for (let i = first; i < checked; i++)
-      if (inspect(states[i])) {
+      if (byState[states[i]].flag) {
         at = i
         break
       }
@@ -237,6 +255,13 @@ exhibits.lawvics = function audit(root) {
         render()
       }),
   )
+  function illinois() {
+    at = states.indexOf('IL')
+    checked = Math.max(checked, Math.ceil((at + 1) / 10) * 10)
+    render()
+    next.focus({ preventScroll: true })
+  }
+  root.querySelector('.illinois').onclick = illinois
   next.onclick = batch
   flag.onclick = review
   root.querySelector('.restart').onclick = reset
@@ -252,6 +277,12 @@ exhibits.lawvics = function audit(root) {
         case 'Enter':
         case ' ':
           batch()
+          break
+        case 'i':
+          illinois()
+          break
+        case 'e':
+          root.querySelector('.break-check').click()
           break
         case 'f':
           review()

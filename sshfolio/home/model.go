@@ -321,6 +321,10 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 				if k == "c" && ex.stage >= taste {
 					return m.open("under")
 				}
+			case *audit:
+				if k == "e" {
+					return m.open("research")
+				}
 			case *drafts:
 				if ex.choice != "" && (k == "enter" || k == " ") {
 					return m.open("courts")
