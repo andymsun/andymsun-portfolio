@@ -30,6 +30,7 @@ var source []byte
 
 var (
 	book  []Page
+	index []Page
 	pages = make(map[string]Page)
 )
 
@@ -37,7 +38,8 @@ func init() {
 	if err := json.Unmarshal(source, &book); err != nil {
 		panic(err)
 	}
-	for _, page := range book {
+	index = append(book, extras...)
+	for _, page := range index {
 		if page.Label == "" {
 			page.Label = page.Title
 		}
@@ -51,12 +53,20 @@ func words(text string) string {
 	}), " ")
 }
 
-func find(command string) string {
+func query(command string) string {
 	key := words(strings.TrimSuffix(strings.TrimSpace(command), ".md"))
 	for _, prefix := range []string{"cat ", "open ", "cd ", "projects "} {
 		key = strings.TrimPrefix(key, prefix)
 	}
-	if _, ok := pages[key]; ok {
+	return key
+}
+
+func find(command string) string {
+	key := query(command)
+	if key == "" {
+		return ""
+	}
+	if p, ok := pages[key]; ok && len(p.Body) > 0 {
 		return key
 	}
 	for _, page := range book {
@@ -80,6 +90,13 @@ func contacts() []string {
 	return lines
 }
 
+func (l Link) address() string {
+	if !strings.Contains(l.URL, ":") {
+		return "https://andymsun.com/" + l.URL
+	}
+	return l.URL
+}
+
 func (p Page) text() string {
 	var parts []string
 	parts = append(parts, p.Title)
@@ -98,14 +115,10 @@ func (p Page) text() string {
 		parts = append(parts, head+"\n"+e.Detail)
 	}
 	for _, l := range p.Links {
-		url := l.URL
-		if !strings.Contains(url, ":") {
-			url = "https://andymsun.com/" + url
-		}
 		if p.ID == "contact" {
 			parts = append(parts, l.Text)
 		} else {
-			parts = append(parts, l.Text+"  "+url)
+			parts = append(parts, l.Text+"  "+l.address())
 		}
 	}
 	return strings.Join(parts, "\n\n")

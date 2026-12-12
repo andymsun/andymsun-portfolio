@@ -22,12 +22,12 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 )
 
-var programOptions = []tea.ProgramOption{tea.WithAltScreen(), tea.WithMouseCellMotion()}
+var programOptions = []tea.ProgramOption{tea.WithAltScreen()}
 
 // RunTUI runs the agent in the current terminal.
 func RunTUI() {
 	loadVisits()
-	m := NewModel(lipgloss.DefaultRenderer(), 0, 0, Session{Visitor: countVisit()})
+	m := newPortfolio(lipgloss.DefaultRenderer(), Session{Visitor: countVisit()})
 	if _, err := tea.NewProgram(m, programOptions...).Run(); err != nil {
 		fmt.Println("error:", err)
 		os.Exit(1)
@@ -43,7 +43,7 @@ func sshHandler(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 	if k := s.PublicKey(); k != nil && ownerKey != nil && ssh.KeysEqual(k, ownerKey) {
 		sess.Owner = true
 	}
-	m := NewModel(r, pty.Window.Width, pty.Window.Height, sess)
+	m := newPortfolio(r, sess)
 	return m, programOptions
 }
 

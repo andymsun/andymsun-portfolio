@@ -70,6 +70,7 @@ func NewModel(r *lipgloss.Renderer, w, h int, sess Session) Model {
 	in := textinput.New()
 	in.Prompt = ""
 	in.CharLimit = 200
+	in.KeyMap.Paste.SetEnabled(false)
 	in.Cursor.Style = st.Clay
 	m := Model{st: st, r: r, p: p, sess: sess, cups: 2, effort: "medium", width: w, height: h, in: in, booting: true, started: time.Now(), lastKey: time.Now(), histIdx: -1}
 	m.queue = bootSteps()

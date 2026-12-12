@@ -243,9 +243,6 @@ func (m *Model) submit(text string) {
 	m.transcript = append(m.transcript, m.renderUser(text))
 	m.queue = append(m.queue, m.handle(text)...)
 	m.cmdCount++
-	if m.cmdCount%5 == 0 { // like the real one: an occasional rating prompt
-		m.queue = append(m.queue, step{kind: stAsk})
-	}
 	m.scrollBottom()
 }
 

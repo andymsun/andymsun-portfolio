@@ -1,0 +1,252 @@
+package home
+
+import (
+	"strings"
+	"time"
+	_ "time/tzdata"
+	"unicode"
+
+	"github.com/charmbracelet/bubbles/cursor"
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/muesli/termenv"
+)
+
+// Classic asks the SSH session to switch to the original command line.
+type Classic string
+
+type position struct {
+	id               string
+	selected, scroll int
+}
+
+type Model struct {
+	position
+	stack          []position
+	width, height  int
+	colors         *palette
+	art            []string
+	input          textinput.Model
+	searching      bool
+	matches        []string
+	choice, recent int
+	history        []string
+	cancelled      time.Time
+	visitor        int64
+}
+
+func New(profile termenv.Profile, w, h int, visitor int64) *Model {
+	input := textinput.New()
+	input.Prompt = ""
+	input.CharLimit = 180
+	input.Cursor.SetMode(cursor.CursorStatic)
+	input.KeyMap.Paste.SetEnabled(false) // never read the server clipboard
+	input.Focus()
+	m := &Model{colors: newPalette(profile), input: input, visitor: visitor}
+	m.id = "home"
+	m.Resize(w, h)
+	return m
+}
+
+func (m *Model) Resize(w, h int) {
+	m.art = nil
+	m.width, m.height = min(180, max(1, w)), min(80, max(1, h))
+	m.input.Width = max(1, min(68, m.contentWidth())-5)
+	m.input.SetCursor(m.input.Position())
+}
+
+func (m *Model) open(id string) tea.Cmd {
+	m.searching = false
+	switch id {
+	case "exit":
+		return tea.Quit
+	case "back":
+		m.back()
+		return nil
+	case "classic", "feedback", "inbox":
+		return func() tea.Msg { return Classic(id) }
+	case "home":
+		m.stack = nil
+	default:
+		if m.id == id {
+			m.scroll = 0
+			return nil
+		}
+		if len(m.stack) == 32 {
+			m.stack = m.stack[1:]
+		}
+		m.stack = append(m.stack, m.position)
+	}
+	m.position = position{id: id}
+	return nil
+}
+
+func (m *Model) back() {
+	if m.searching {
+		m.searching = false
+	} else if n := len(m.stack); n > 0 {
+		m.position, m.stack = m.stack[n-1], m.stack[:n-1]
+	} else {
+		m.position = position{id: "home"}
+	}
+}
+
+func (m *Model) begin(text string) {
+	m.searching = true
+	m.recent = 0
+	m.input.SetValue(text)
+	m.input.CursorEnd()
+	m.filter()
+}
+
+func (m *Model) filter() {
+	m.choice = 0
+	m.matches = search(m.input.Value())
+}
+
+func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
+	n := len(m.matches)
+	switch key.Type {
+	case tea.KeyEnter:
+		if n == 0 {
+			return nil
+		}
+		id := m.matches[m.choice]
+		if text := strings.TrimSpace(m.input.Value()); text != "" {
+			m.history = append(m.history, text)
+			if len(m.history) > 40 {
+				m.history = m.history[1:]
+			}
+		}
+		return m.open(id)
+	case tea.KeyTab:
+		if n > 0 {
+			m.input.SetValue(m.matches[m.choice])
+			m.input.CursorEnd()
+			m.filter()
+		}
+		return nil
+	case tea.KeyUp, tea.KeyDown, tea.KeyShiftTab:
+		if n > 0 {
+			step := -1
+			if key.Type == tea.KeyDown {
+				step = 1
+			}
+			m.choice = (m.choice + step + n) % n
+		}
+		return nil
+	case tea.KeyCtrlP, tea.KeyCtrlN:
+		if key.Type == tea.KeyCtrlP {
+			m.recent = min(m.recent+1, len(m.history))
+		} else {
+			m.recent = max(0, m.recent-1)
+		}
+		value := ""
+		if m.recent > 0 {
+			value = m.history[len(m.history)-m.recent]
+		}
+		m.input.SetValue(value)
+		m.input.CursorEnd()
+	case tea.KeyBackspace:
+		if m.input.Value() == "" {
+			m.searching = false
+			return nil
+		}
+		m.input, _ = m.input.Update(key)
+	default:
+		m.input, _ = m.input.Update(key)
+	}
+	m.filter()
+	return nil
+}
+
+func (m *Model) scrollBy(delta int) {
+	_, h := m.space()
+	view := m.body(h)
+	m.scroll = min(max(0, len(view.lines)-h), max(0, m.scroll+delta))
+}
+
+func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
+	if key.Type == tea.KeyCtrlD {
+		return tea.Quit
+	}
+	if key.Type == tea.KeyCtrlC {
+		if time.Since(m.cancelled) < 2*time.Second {
+			return tea.Quit
+		}
+		m.cancelled = time.Now()
+		m.searching = false
+		return nil
+	}
+	m.cancelled = time.Time{}
+	if key.Type == tea.KeyEsc {
+		m.back()
+		return nil
+	}
+	if key.Type == tea.KeyCtrlL {
+		return m.open("home")
+	}
+	if key.Type == tea.KeyRunes {
+		clean := strings.Map(func(r rune) rune {
+			if unicode.IsSpace(r) {
+				return ' '
+			}
+			if !unicode.IsPrint(r) {
+				return -1
+			}
+			return r
+		}, string(key.Runes))
+		key.Runes = []rune(clean)
+		if key.Paste && !m.searching {
+			m.begin("")
+		}
+	}
+	if m.searching {
+		return m.edit(key)
+	}
+	items := pages[m.id].Items
+	_, h := m.space()
+	k := key.String()
+	switch k {
+	case "/", "ctrl+k", ":":
+		m.begin("")
+	case "?":
+		return m.open("help")
+	case "q":
+		if m.id == "home" {
+			return tea.Quit
+		}
+		m.back()
+	case "enter", " ":
+		if len(items) > 0 {
+			return m.open(items[m.selected])
+		}
+	case "pgdown", "pgup", "home", "end":
+		m.scrollBy(map[string]int{"pgdown": h - 1, "pgup": 1 - h, "home": -10000, "end": 10000}[k])
+	case "up", "k", "shift+tab", "down", "j", "tab":
+		delta := 1
+		if k == "up" || k == "k" || k == "shift+tab" {
+			delta = -1
+		}
+		body := m.body(h)
+		if len(items) == 0 || ((body.cursor >= m.scroll+h || (m.scroll > 0 && delta < 0 && m.selected == 0)) && k != "tab" && k != "shift+tab") {
+			m.scrollBy(delta)
+		} else {
+			m.selected = (m.selected + delta + len(items)) % len(items)
+			cur := m.body(h).cursor
+			m.scroll = max(cur-h+1, min(m.scroll, cur))
+			if m.selected == 0 && delta > 0 {
+				m.scroll = 0
+			}
+		}
+	default:
+		if len(k) == 1 && k[0] >= '1' && k[0] <= '9' && int(k[0]-'1') < len(items) {
+			m.selected = int(k[0] - '1')
+			return m.open(items[m.selected])
+		}
+		if key.Type == tea.KeyRunes && !key.Alt {
+			m.begin(strings.TrimPrefix(k, "/"))
+		}
+	}
+	return nil
+}

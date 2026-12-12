@@ -15,8 +15,6 @@ import (
 type Feedback struct {
 	Time     time.Time `json:"time"`
 	Visitor  int64     `json:"visitor"`
-	User     string    `json:"user"`
-	Addr     string    `json:"addr"`
 	Skin     string    `json:"skin"`
 	Rating   string    `json:"rating"` // "1" bad, "2" fine, "3" good
 	Comment  string    `json:"comment,omitempty"`
@@ -29,7 +27,7 @@ const feedbackFile = ".ssh/feedback.log"
 var ratingWord = map[string]string{"1": "bad", "2": "fine", "3": "good"}
 
 func (m *Model) writeFeedback(rating, comment string) {
-	fb := Feedback{Time: time.Now().UTC(), Visitor: m.sess.Visitor, User: m.sess.User, Addr: m.sess.Addr,
+	fb := Feedback{Time: time.Now().UTC(), Visitor: m.sess.Visitor,
 		Skin: m.p.Key, Rating: rating, Comment: strings.TrimSpace(comment), Duration: humanDuration(m.uptime()), Commands: m.cmdCount}
 	b, err := json.Marshal(fb)
 	if err != nil {
@@ -71,10 +69,6 @@ func (m *Model) renderInbox() string {
 	if total == 0 {
 		return st.Dim.Render("No feedback yet. It lands here when a visitor answers the rating prompt.")
 	}
-	counts := map[string]int{}
-	for _, it := range items {
-		counts[it.Rating]++
-	}
 	var b strings.Builder
 	b.WriteString(st.Fg.Render(fmt.Sprintf("Inbox · %d total, showing last %d", total, len(items))) + "\n")
 	for i := len(items) - 1; i >= 0; i-- {
@@ -86,12 +80,8 @@ func (m *Model) renderInbox() string {
 		case "2":
 			mark = st.Dim.Render("●")
 		}
-		who := it.User
-		if who == "" {
-			who = "?"
-		}
-		line := fmt.Sprintf("%s %s  %-4s  #%d %s@%s · %s · %s · %d cmds",
-			mark, st.Dim.Render(it.Time.Local().Format("Jan 02 15:04")), ratingWord[it.Rating], it.Visitor, who, it.Addr, it.Skin, it.Duration, it.Commands)
+		line := fmt.Sprintf("%s %s  %-4s  #%d · %s · %s · %d cmds",
+			mark, st.Dim.Render(it.Time.Local().Format("Jan 02 15:04")), ratingWord[it.Rating], it.Visitor, it.Skin, it.Duration, it.Commands)
 		b.WriteString(line + "\n")
 		if it.Comment != "" {
 			b.WriteString("    " + st.Fg.Render("“"+it.Comment+"”") + "\n")
