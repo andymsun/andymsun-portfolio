@@ -24,6 +24,7 @@
     brew: 'coffee',
     badminton: 'courts',
     sshfolio: 'why',
+    cells: 'terminal',
   }
   const state = {
     page: '',
@@ -149,14 +150,21 @@
         : '') +
       '<button id="quick"><kbd>/</kbd><span>quick index</span></button>' +
       (desk
-        ? '<button id="motion"></button>'
+        ? '<a href="#terminal" id="terminal-link"><kbd>t</kbd><span>terminal</span></a><button id="motion"></button>'
         : '<button class="desktop" id="escape"><kbd>esc</kbd><span>back</span></button>')
     $('#quick').onclick = () => prompt.show()
     if (desk) {
       $('#motion').onclick = () => toggleMotion(!state.motion)
       toggleMotion(state.motion)
     } else $('#escape').onclick = previous
-    $('.reader').href = '?read#' + state.page
+    if (state.page === 'terminal') {
+      $('#quick').innerHTML = '<kbd>ctrl k</kbd><span>quick index</span>'
+      keys.insertAdjacentHTML(
+        'afterbegin',
+        '<span class="desktop">↑↓ history</span><span class="desktop">tab complete</span>',
+      )
+    }
+    $('.reader').href = '?read#' + (state.page === 'terminal' ? 'home' : state.page)
   }
   function show(id, returning = false, initial = false) {
     active?.pause?.()
@@ -169,12 +177,13 @@
     if (exhibits[id] && !stages.has(id)) stages.set(id, setupExhibit(page, state))
     active = stages.get(id)
     active?.resume?.()
-    menu = active ? [] : [...page.querySelectorAll('.menu a')]
+    menu = active || id === 'terminal' ? [] : [...page.querySelectorAll('.menu a')]
     pick(state.selected)
     toolbar()
     if (id !== 'home') animate()
     const target = returning && history.state?.focus && document.getElementById(history.state.focus)
-    if (!initial) (target || heading).focus({ preventScroll: true })
+    if (id === 'terminal') terminal.focus()
+    else if (!initial) (target || heading).focus({ preventScroll: true })
     window.scrollTo(0, returning ? history.state?.y || 0 : 0)
   }
   function go(id, source = document.activeElement) {
@@ -217,11 +226,16 @@
     resume() {
       active?.resume?.()
     },
+    shell(text) {
+      go('terminal')
+      terminal.run(text)
+    },
     replay(recipe) {
       go('coffee')
       active.load(recipe)
     },
   })
+  const terminal = roomShell({ pages, go, previous, match: prompt.match })
   back.onclick = previous
   $$('#shell a[href^="#"]').forEach((a, i) => {
     if (!a.id) a.id = 'link-' + i
@@ -239,6 +253,15 @@
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.isComposing || prompt.open) return
     const k = e.key
+    if (
+      (e.ctrlKey && k === '`') ||
+      (state.page === 'home' && k === 't' && !e.altKey && !e.ctrlKey && !e.metaKey)
+    ) {
+      e.preventDefault()
+      if (state.page === 'terminal') previous()
+      else go('terminal')
+      return
+    }
     if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') {
       e.preventDefault()
       prompt.show()

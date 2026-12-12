@@ -1,4 +1,4 @@
-function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
+function commandMenu({ pages, go, previous, state, replay, suspend, resume, shell }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'commands'
   dialog.setAttribute('aria-labelledby', 'ask')
@@ -44,7 +44,7 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
     {
       id: 'editor',
       title: 'the original editor',
-      aliases: ['classic', 'shell', 'editor', 'terminal'],
+      aliases: ['classic', 'editor'],
       run: () => (location.href = 'editor.html'),
     },
     { id: 'back', title: 'go back', aliases: ['back', 'exit', 'quit'], run: previous },
@@ -64,8 +64,8 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
     input.setAttribute('aria-activedescendant', active.id)
     active.scrollIntoView({ block: 'nearest' })
   }
-  function filter() {
-    const q = clean(input.value.trim().replace(/\.md$/i, ''))
+  function match(value) {
+    const q = clean(value.trim().replace(/\.md$/i, ''))
       .replace(/^(?:cat|open|cd|less) /, '')
       .replace(/^projects /, '')
     const scores = commands.map((c) => {
@@ -74,26 +74,49 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
       if (q === c.id) return 6
       if (terms.includes(q)) return 5
       if (terms.some((t) => t.startsWith(q))) return 4
-      if (terms.some((t) => t.split(' ').some((w) => w.startsWith(q)))) return 3
-      if (terms.some((t) => t.length > 2 && (' ' + q + ' ').includes(' ' + t + ' '))) return 2
+      if (
+        !['you', 'is', 'are', 'the', 'who', 'i', 'how', 'what'].includes(q) &&
+        terms.some((t) => t.split(' ').some((w) => w.startsWith(q)))
+      )
+        return 3
+      if (
+        terms.some(
+          (t) =>
+            t.length > 2 && !['hello', 'hey', 'who'].includes(t) && (' ' + q + ' ').includes(' ' + t + ' '),
+        )
+      )
+        return 2
       return 0
     })
-    matches = commands
+    let matches = commands
       .map((c, i) => ({ ...c, score: scores[i] }))
       .filter((c) => c.score && (q || c.id !== state.page))
       .sort((a, b) => b.score - a.score)
-    const isRecipe = /^(?:\/?(?:brew|coffee)\s+)?v[0-9]+-/i.test(input.value.trim())
+    const isRecipe = recipeQuery(value)
     if (isRecipe) {
-      const recipe = handBrew.parse(input.value)
+      const recipe = handBrew.parse(value)
       matches = recipe
         ? [
             {
               id: 'brew',
+              score: 6,
               title: 'repeat ' + recipe.dose + ' g / ' + recipe.water + ' g',
               run: () => replay(recipe),
             },
           ]
         : []
+    }
+    return matches
+  }
+  function recipeQuery(value) {
+    return /^(?:\/?(?:brew|coffee)\s+)?v[0-9]+-/i.test(value.trim())
+  }
+  function filter() {
+    const value = input.value.trim()
+    const isRecipe = recipeQuery(value)
+    matches = match(value)
+    if (/^\/?(?:grep|find|pwd|history|tree|help)(?:\s|$)/i.test(value)) {
+      matches = [{ id: 'terminal', title: 'run in the portfolio terminal', run: () => shell(value) }]
     }
     list.replaceChildren()
     for (const [i, c] of matches.entries()) {
@@ -117,7 +140,10 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
   function run(n) {
     const item = matches[n]
     if (!item) return
-    if (input.value.trim()) history.unshift(input.value.trim())
+    if (input.value.trim()) {
+      history.unshift(input.value.trim())
+      if (history.length > 50) history.pop()
+    }
     dialog.close()
     item.run()
   }
@@ -171,6 +197,7 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
   }
   return {
     show,
+    match,
     close: () => dialog.close(),
     get open() {
       return dialog.open

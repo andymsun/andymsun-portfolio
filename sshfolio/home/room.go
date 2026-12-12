@@ -1,5 +1,27 @@
 package home
 
+import (
+	"image"
+	"image/color"
+	"strconv"
+)
+
+// DeskImage is the 56-column, 21-row terminal still used on the web.
+func DeskImage() image.Image {
+	p := drawDesk(56, 42)
+	img := image.NewRGBA(image.Rect(0, 0, len(p[0]), len(p)))
+	for y, row := range p {
+		for x, cell := range row {
+			value, err := strconv.ParseUint(paints[cell].rgb[1:], 16, 24)
+			if err != nil {
+				panic(err)
+			}
+			img.SetRGBA(x, y, color.RGBA{uint8(value >> 16), uint8(value >> 8), uint8(value), 255})
+		}
+	}
+	return img
+}
+
 // Snap the window, skyline and desk to the available cells. Small objects
 // keep their own pixel grids, even at 80 columns.
 func drawDesk(w, h int) bitmap {

@@ -177,3 +177,39 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
   .cmd-line input::placeholder { font-size: .83em; }
   .feedback { font-size: .72em; }
 }
+
+/* A local terminal over the authored pages. */
+main:has(#terminal:not([hidden])) { padding-block: 1.15em; }
+#terminal { align-self: stretch; font-size: clamp(.9rem, 1.3vw, 1rem); }
+.scrollback { position: relative; max-height: max(14rem, 100dvh - 17rem); overflow-y: auto; padding: .4em; scrollbar-color: var(--dim) var(--bg); }
+.greeting { display: grid; grid-template-columns: minmax(0,56fr) minmax(0,40fr); gap: 4%; align-items: center; max-width: 100ch; margin: 0 auto; }
+.greeting img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.greeting h3 { font-size: 1.15em; }
+.greeting p { color: var(--muted); margin: .9em 0; }
+.greeting .menu { gap: 0; }
+.greeting .menu a { min-height: 1.9em; padding: .1em .6em; }
+#terminal form { display: flex; align-items: center; padding: .4em 0; gap: 1ch; margin-top: 1.15em; border-block: 1px solid var(--rule); }
+#terminal label { color: var(--accent); white-space: nowrap; }
+#terminal .cwd { color: var(--green); }
+#line { color: var(--ink); caret-color: var(--accent); border: none; background: none; flex: 1; min-width: 0; min-height: 2.6rem; }
+#line:focus-visible { outline-color: var(--green); }
+#line::placeholder { color: var(--dim); }
+#terminal form button { color: var(--accent); min-width: 44px; min-height: 44px; }
+#terminal [role="log"] { max-width: 88ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+#terminal [role="log"] > div { margin-top: 1.3em; }
+#terminal [role="log"] b { display: block; color: var(--green); margin-bottom: .45em; font-weight: normal; }
+#terminal [role="log"] p + p { margin-top: .35em; }
+@media (max-width: 52rem) {
+  .greeting { grid-template-columns: 1fr; gap: .85em; }
+  .greeting img { width: min(64%, 19rem); margin: auto; }
+  .greeting .menu a { min-height: 44px; }
+  #terminal form { flex-wrap: wrap; margin-top: .5em; }
+  #terminal label { width: 100%; }
+  #line { font-size: 1rem; }
+  .scrollback { max-height: max(11rem,100dvh - 17rem); }
+}
+@media (max-width: 39rem) {
+  #keys { column-gap: 1em; }
+  #terminal-link kbd { display: none; }
+  #terminal-link span { margin: 0; }
+}

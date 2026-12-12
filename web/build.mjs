@@ -73,15 +73,16 @@ const html = `<!doctype html>
   <link rel="icon" href="web/house.svg">
   <link rel="stylesheet" href="web/home.css">
   <link rel="stylesheet" href="web/exhibits.css">
+  <link rel="stylesheet" href="web/brew.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
   <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
-  <link rel="stylesheet" href="web/brew.css">
   <script defer src="web/recipe.js"></script>
   <script defer src="web/brew-art.js"></script>
   <script defer src="web/brew.js"></script>
   <script defer src="web/commands.js"></script>
+  <script defer src="web/shell.js"></script>
   <script defer src="web/home.js"></script>
 </head>
 <body>
@@ -96,6 +97,26 @@ const html = `<!doctype html>
   </header>
   <main id="main" tabindex="-1">
   ${book.map(section).join('\n  ')}
+  <section class="page enhanced" id="terminal" data-label="terminal" data-aliases="terminal view|shell|tty|command line">
+    <h2 class="visually-hidden" tabindex="-1">portfolio terminal</h2>
+    <div class="scrollback" role="region" tabindex="0" aria-label="Terminal output">
+      <div class="greeting">
+        <img width="56" height="42" src="web/desk.png" alt="The 56-column Chicago desk from SSH">
+        <div>
+          <h3>${escape(pages.home.title)}<i class="cursor" aria-hidden="true"></i></h3>
+          <p>${pages.home.body.slice(0,2).map(escape).join('<br>')}</p>
+          <p>${escape(pages.home.body[2])}</p>
+          <nav aria-label="Open a page"></nav>
+        </div>
+      </div>
+      <div role="log" aria-label="Command history" aria-relevant="additions"></div>
+    </div>
+    <form autocomplete="off">
+      <label for="line">andy@home <span class="cwd">~/</span> $</label>
+      <input id="line" aria-label="Portfolio command" placeholder="help, ls projects, cat about.md" autocapitalize="off" spellcheck="false" maxlength="260">
+      <button aria-label="Run command">↵</button>
+    </form>
+  </section>
   </main>
   <footer>
     <div id="keys" class="enhanced"></div>
