@@ -50,7 +50,7 @@
     hand.style.transform = 'rotate(-30deg) scale(0.5)';
     hand.style.opacity = '0';
     hand.style.display = 'block';
-    hand.innerHTML = '<img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/270a.svg" style="width: 1em; height: 1em; pointer-events: none;" alt="" />'; // Start as a fist grabbing the cursor
+    hand.innerHTML = '✊'; // Start as a fist grabbing the cursor
 
     // Phase 1: Hand swings in (fast)
     requestAnimationFrame(() => {
@@ -76,7 +76,7 @@
 
     // Phase 2: Hand throws — switch to open hand and fling the cursor
     setTimeout(() => {
-      hand.innerHTML = '<img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f590.svg" style="width: 1em; height: 1em; pointer-events: none;" alt="" />'; // Open hand to release cursor
+      hand.innerHTML = '🖐'; // Open hand to release cursor
       hand.style.transition = 'all 0.1s cubic-bezier(0, 0.55, 0.45, 1)'; // Explosive forward whip
       const swatAngle = throwRight ? 45 + Math.random() * 20 : -45 - Math.random() * 20;
       hand.style.transform = `rotate(${swatAngle}deg) scale(1.1) translateX(${throwRight ? 30 : -30}px)`;

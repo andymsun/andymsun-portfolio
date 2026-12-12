@@ -241,6 +241,10 @@
     $('#sb-visits').textContent = total.toLocaleString() + ' visitors';
   }
   (function () {
+    if (location.hostname !== 'andymsun.com' && location.hostname !== 'www.andymsun.com') {
+      $('#sb-visits').textContent = 'local';
+      return;
+    }
     var today = new Date().toDateString(), counted = null, you = 0, cached = 0;
     try { counted = localStorage.getItem('counted'); you = Number(localStorage.getItem('you') || 0); cached = Number(localStorage.getItem('total') || 0); } catch (e) {}
     showVisits(cached, you);

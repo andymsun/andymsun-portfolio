@@ -1,0 +1,261 @@
+;(() => {
+  const $ = (s) => document.querySelector(s)
+  const $$ = (s) => Array.from(document.querySelectorAll(s))
+  const pages = new Map($$('.page').map((p) => [p.id, p]))
+  const root = document.documentElement
+  const main = $('#main')
+  const back = $('#back')
+  const keys = $('#keys')
+  const clock = $('#clock')
+  const scene = $('.scene')
+  const canvas = $('canvas')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const query = new URLSearchParams(location.search)
+  const chicago = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  const redirects = {
+    readme: 'home',
+    experience: 'resume',
+    now: 'research',
+    dinner: 'when2eat',
+    brew: 'coffee',
+    badminton: 'courts',
+    sshfolio: 'why',
+  }
+  const state = {
+    page: '',
+    selected: 0,
+    motion: !reduced.matches && !query.has('fast'),
+    light: true,
+    frame: 55,
+  }
+  let timer,
+    menu = []
+
+  $('.print').onclick = () => window.print()
+  for (const button of $$('[data-copy]')) {
+    button.dataset.label = button.textContent
+    button.onclick = async () => {
+      const label = button.dataset.label
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy)
+        button.textContent = 'copied!'
+        $('#message').textContent = label + ' · copied'
+        setTimeout(() => {
+          button.textContent = label
+        }, 2000)
+      } catch {
+        const range = document.createRange()
+        range.selectNodeContents(button.previousElementSibling)
+        getSelection().removeAllRanges()
+        getSelection().addRange(range)
+        button.textContent = 'selected · copy manually'
+        $('#message').textContent = 'copy the selected text manually'
+      }
+    }
+  }
+  if (query.has('read') || !canvas.getContext('2d')) {
+    const returnLink = $('.desk-link')
+    const sync = () => {
+      returnLink.href = 'index.html' + (location.hash || '#home')
+    }
+    sync()
+    addEventListener('hashchange', sync)
+    return
+  }
+
+  function updateClock() {
+    clock.textContent = 'chicago ' + chicago.format(new Date()).toLowerCase()
+  }
+  function draw() {
+    if (state.page === 'home')
+      drawRoom(canvas, state.frame, state.light, menu[state.selected]?.hash.slice(1))
+  }
+  function animate() {
+    clearInterval(timer)
+    root.classList.toggle('motion', state.motion)
+    if (state.motion && state.page === 'home' && !document.hidden) {
+      timer = setInterval(() => {
+        state.frame++
+        draw()
+      }, 115)
+    }
+  }
+  function toggleMotion(value) {
+    state.motion = value
+    animate()
+    const button = $('#motion')
+    if (button) button.textContent = state.motion ? 'pause room' : 'play room'
+  }
+  reduced.onchange = () => toggleMotion(!reduced.matches)
+  document.addEventListener('visibilitychange', animate)
+
+  for (const [id, label, x, y, w, h] of [
+    ['train', 'last local', 39, 17, 122, 49],
+    ['projects', 'projects', 55, 68, 76, 57],
+    ['coffee', 'make coffee', 136, 96, 30, 26],
+    ['research', 'research', 1, 105, 37, 19],
+    ['contact', 'get in touch', 9, 126, 44, 13],
+    ['about', 'about me', 171, 111, 29, 25],
+    ['courts', 'badminton', 141, 124, 23, 15],
+    ['lamp', 'turn off lamp', 3, 42, 48, 36],
+  ]) {
+    const target = document.createElement(id === 'lamp' ? 'button' : 'a')
+    target.className = 'spot'
+    target.style.cssText =
+      'left:' + x / 2 + '%;top:' + y / 1.52 + '%;width:' + w / 2 + '%;height:' + h / 1.52 + '%'
+    target.setAttribute('aria-label', label)
+    if (id === 'lamp') {
+      target.dataset.lamp = ''
+      target.onclick = () => {
+        state.light = !state.light
+        target.setAttribute('aria-label', state.light ? 'turn off lamp' : 'turn on lamp')
+        draw()
+      }
+    } else target.href = '#' + id
+    scene.append(target)
+  }
+
+  function pick(index, focus = false) {
+    if (!menu.length) return
+    state.selected = (index + menu.length) % menu.length
+    menu.forEach((a, i) => a.classList.toggle('picked', i === state.selected))
+    if (focus) menu[state.selected].focus({ preventScroll: true })
+    draw()
+  }
+  for (const a of $$('.menu a')) {
+    a.addEventListener('focus', () => pick(menu.indexOf(a)))
+    a.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && !document.activeElement.closest('.menu')) pick(menu.indexOf(a))
+    })
+  }
+  function toolbar() {
+    const desk = state.page === 'home'
+    back.hidden = desk
+    keys.innerHTML =
+      (menu.length
+        ? '<span class="desktop"><kbd>↑ ↓</kbd> move</span><span class="desktop"><kbd>enter</kbd> open</span>'
+        : '') +
+      '<button id="quick"><kbd>/</kbd><span>quick index</span></button>' +
+      (desk
+        ? '<button id="motion"></button>'
+        : '<button class="desktop" id="escape"><kbd>esc</kbd><span>back</span></button>')
+    $('#quick').onclick = () => prompt.show()
+    if (desk) {
+      $('#motion').onclick = () => toggleMotion(!state.motion)
+      toggleMotion(state.motion)
+    } else $('#escape').onclick = previous
+    $('.reader').href = '?read#' + state.page
+  }
+  function show(id, returning = false, initial = false) {
+    const page = pages.get(id)
+    state.page = id
+    state.selected = history.state?.index || 0
+    for (const p of pages.values()) p.hidden = p !== page
+    const heading = page.querySelector('h1,h2')
+    document.title = (id === 'home' ? 'Andy Sun' : page.dataset.label) + ' · andy@home'
+    menu = [...page.querySelectorAll('.menu a')]
+    pick(state.selected)
+    toolbar()
+    if (id !== 'home') animate()
+    const target = returning && history.state?.focus && document.getElementById(history.state.focus)
+    if (!initial) (target || heading).focus({ preventScroll: true })
+    window.scrollTo(0, returning ? history.state?.y || 0 : 0)
+  }
+  function go(id, source = document.activeElement) {
+    if (!pages.has(id)) return
+    if (state.page === id) {
+      pages.get(id).querySelector('h1,h2').focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+      return
+    }
+    const depth = history.state?.depth || 0
+    history.replaceState({ depth, index: state.selected, y: scrollY, focus: source?.id }, '')
+    history.pushState({ depth: depth + 1 }, '', '#' + id)
+    show(id)
+  }
+  function previous() {
+    if (state.page === 'home') return
+    if (history.state?.depth) history.back()
+    else {
+      history.replaceState({ depth: 0 }, '', '#home')
+      show('home')
+    }
+  }
+  function route(initial) {
+    const name = location.hash.slice(1).replace(/^p-/, '')
+    if (name === 'machine') {
+      location.replace('editor.html#machine')
+      return
+    }
+    const id = redirects[name] || (pages.has(name) ? name : 'home')
+    show(id, !initial, initial)
+  }
+  const prompt = commandMenu({ pages, go, previous, state })
+  back.onclick = previous
+  $$('#shell a[href^="#"]').forEach((a, i) => {
+    if (!a.id) a.id = 'link-' + i
+  })
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]')
+    if (!a || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button || e.defaultPrevented) return
+    e.preventDefault()
+    if (a.classList.contains('skip')) {
+      main.focus()
+      return
+    }
+    go(a.hash.slice(1), a)
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.isComposing || prompt.open) return
+    const k = e.key
+    if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') {
+      e.preventDefault()
+      prompt.show()
+      return
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || k === 'Tab') return
+    if (k === 'Escape') {
+      e.preventDefault()
+      previous()
+      return
+    }
+    if (e.target.matches('input,textarea,select,[contenteditable]')) return
+    if (k === '/' || k === '?') {
+      e.preventDefault()
+      prompt.show()
+      return
+    }
+    if (['Enter', ' '].includes(k) && e.target.closest('a,button')) return
+    if (menu.length && ['ArrowDown', 'ArrowUp', 'j', 'k'].includes(k)) {
+      e.preventDefault()
+      pick(state.selected + (['ArrowUp', 'k'].includes(k) ? -1 : 1), true)
+      menu[state.selected].scrollIntoView({ block: 'nearest' })
+      return
+    }
+    if (menu.length && (/^[1-9]$/.test(k) || k === 'Enter' || k === ' ')) {
+      const item = menu[Number(k) ? Number(k) - 1 : state.selected]
+      if (item) {
+        e.preventDefault()
+        item.click()
+      }
+      return
+    }
+    if (k.length === 1 && /[a-z]/i.test(k)) {
+      e.preventDefault()
+      prompt.show(k)
+    }
+  })
+  addEventListener('popstate', () => {
+    prompt.close()
+    route(false)
+  })
+  history.scrollRestoration = 'manual'
+  root.classList.add('interactive')
+  updateClock()
+  setInterval(updateClock, 15000)
+  route(true)
+})()
