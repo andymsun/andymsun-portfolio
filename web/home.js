@@ -336,6 +336,7 @@
     route(false)
   })
   history.scrollRestoration = 'manual'
+  draftChallenge()
   root.classList.add('interactive')
   updateClock()
   setInterval(updateClock, 15000)

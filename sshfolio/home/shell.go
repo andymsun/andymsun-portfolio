@@ -39,13 +39,28 @@ func splitLine(text string) (string, string) {
 func shellCommand(text string) bool {
 	cmd, args := splitLine(text)
 	switch cmd {
-	case "grep", "find", "tree", "history", "pwd":
+	case "grep", "find", "tree", "history", "pwd", "check":
 		return true
 	case "ls", "dir":
 		return args != ""
 	default:
 		return false
 	}
+}
+
+func checkDraft(input string) string {
+	text := " " + words(input) + " "
+	result := []string{"saturday", "court 4"}
+	total := 0
+	for i, phrase := range result {
+		if strings.Contains(text, " "+phrase+" ") {
+			total++
+			result[i] = "✓ " + phrase
+		} else {
+			result[i] = "× " + phrase
+		}
+	}
+	return fmt.Sprintf("%d/2   %s", total, strings.Join(result, "   "))
 }
 
 func grep(term string) string {
@@ -132,6 +147,8 @@ func (m *Model) run(text string) tea.Cmd {
 		return nil
 	case "help", "?":
 		entry.result = "ls projects  ·  cd projects  ·  pwd\ncat about.md  ·  grep coffee  ·  history\nopen samoa  ·  /research  ·  /coffee\nctrl+k index  ·  ctrl+l clear  ·  esc back"
+	case "check":
+		entry.result = checkDraft(args) + "\nthese checks look for two phrases. what did they miss?"
 	case "history":
 		var rows []string
 		for i, h := range m.history {

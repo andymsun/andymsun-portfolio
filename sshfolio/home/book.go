@@ -144,6 +144,8 @@ func Read(command string) (string, bool) {
 	}
 	cmd, args := splitLine(command)
 	switch cmd {
+	case "check":
+		return checkDraft(args), true
 	case "grep", "find":
 		return grep(args), true
 	case "tree", "ls", "dir":

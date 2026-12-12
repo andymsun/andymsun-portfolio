@@ -37,6 +37,14 @@ function section(p) {
   </section>`
 
   let extra = ''
+  if (p.id === 'research') {
+    text[text.length - 1] = '<p class="example">' + escape(p.body.at(-1)) + '</p>'
+    extra = `<div class="challenge enhanced">
+      <label for="answer">can you write a wrong answer that still gets 2/2?</label>
+      <textarea id="answer" rows="2" maxlength="180" spellcheck="false" autocomplete="off" aria-describedby="checks">open gym is saturday at 6 pm on court 4.</textarea>
+      <div><output id="checks" for="answer"></output><button id="example">try mine</button></div>
+    </div>`
+  }
   if (p.id === 'why') extra = `<div class="ssh"><code>${ssh}</code>${copy(ssh, 'copy command')}</div>`
   if (p.id === 'resume') extra = `<div class="byline">${pages.contact.links.map(link).join(' ')}</div>`
   if (p.entries)

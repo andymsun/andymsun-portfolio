@@ -272,6 +272,10 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	items := pages[m.id].Items
 	_, h := m.space()
 	k := key.String()
+	if m.id == "research" && k == "e" {
+		m.begin("check ")
+		return nil
+	}
 	if play := m.exhibits[m.id]; play != nil {
 		if !m.notes {
 			switch ex := play.(type) {

@@ -115,7 +115,7 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
     const value = input.value.trim()
     const isRecipe = recipeQuery(value)
     matches = match(value)
-    if (/^\/?(?:grep|find|pwd|history|tree|help)(?:\s|$)/i.test(value)) {
+    if (/^\/?(?:grep|find|pwd|history|tree|help|check)(?:\s|$)/i.test(value)) {
       matches = [{ id: 'terminal', title: 'run in the portfolio terminal', run: () => shell(value) }]
     }
     list.replaceChildren()

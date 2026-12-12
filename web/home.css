@@ -272,3 +272,15 @@ main:has(#terminal:not([hidden])) { padding-block: 1.15em; }
   .object { margin-left: .5em; }
   .page:has(.object) .prose > p { clear: both; }
 }
+
+.interactive .example { display: none; }
+.challenge { margin: .9em 0; }
+.challenge label { display: block; }
+.challenge textarea {
+  background: var(--panel); color: var(--ink); border: 0; border-left: .2em solid var(--accent);
+  font: inherit; line-height: 1.45; min-height: 3.8em; padding: .6em .75em; width: 100%; resize: vertical; display: block; margin-top: .6em;
+}
+.challenge > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .2em .75em; }
+.challenge output { white-space: pre-wrap; color: var(--green); font-size: .87em; }
+.challenge button { color: var(--accent); text-decoration: underline; text-underline-offset: .28em; min-height: 2.6em; font-size: .92em; }
+@media (max-width: 26rem) { .challenge output { white-space: normal; } }

@@ -194,7 +194,11 @@
       <p>an announcement says open gym is friday on court 2. one model fixes the day. another fixes the court. i want both edits. i don’t particularly want either answer.</p>
       <p>at CUNY College of Staten Island i work on Span-Aware Mixture of Agents (SAMOA). a span is a stretch of text. i write the code and experiments to compare choosing spans with combining whole answers.</p>
       <p>then i have to decide what counts as getting it right.</p>
-      <p>say i check for “saturday” and “court 4”. “don’t go to court 4 on saturday” passes both checks.</p>
+      <p class="example">say i check for “saturday” and “court 4”. “don’t go to court 4 on saturday” passes both checks.</p><div class="challenge enhanced">
+      <label for="answer">can you write a wrong answer that still gets 2/2?</label>
+      <textarea id="answer" rows="2" maxlength="180" spellcheck="false" autocomplete="off" aria-describedby="checks">open gym is saturday at 6 pm on court 4.</textarea>
+      <div><output id="checks" for="answer"></output><button id="example">try mine</button></div>
+    </div>
       <nav aria-label="Keep reading"><ol class="menu">
 <li><a href="#samoa"><small aria-hidden="true">01</small><b>SAMOA</b></a></li>
 <li><a href="#resume"><small aria-hidden="true">02</small><b>résumé</b></a></li>

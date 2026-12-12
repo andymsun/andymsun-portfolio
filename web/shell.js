@@ -95,6 +95,7 @@ function roomShell({ pages, go, previous, match }) {
         say('cat about.md   ·  read a page here')
         say('grep coffee    ·  search the portfolio')
         say('open when2eat  ·  try a project')
+        say('check <draft>  ·  try to fool the two checks in research')
         say('cd projects, pwd, history, clear, exit')
         say('ask “why ssh?” or paste a brew code. nothing here runs on a host.')
         break
@@ -162,6 +163,10 @@ function roomShell({ pages, go, previous, match }) {
         if (!found) say('no matches. try grep coffee.')
         break
       }
+      case 'check':
+        say(checkDraft(path))
+        say('these checks look for two phrases. ',link('research','what did they miss?'))
+        break
       case 'history':
         history.forEach((s, i) => say(i + 1 + '  ' + s))
         break

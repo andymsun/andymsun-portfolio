@@ -259,3 +259,37 @@ function disagreement(root, state) {
     },
   }
 }
+
+// Deliberately shallow: let the visitor break a score without changing the board.
+function checkDraft(draft) {
+  const terms = ' ' + (draft.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ') + ' '
+  const checks = ['saturday', 'court 4']
+  const ok = checks.map((s) => terms.includes(' ' + s + ' '))
+  return ok.filter(Boolean).length + '/2   ' + checks.map((s, i) => (ok[i] ? '✓ ' : '× ') + s).join('   ')
+}
+
+function draftChallenge() {
+  const answer = document.getElementById('answer')
+  const example = document.getElementById('example')
+  const checks = document.getElementById('checks')
+  let previous
+  function score() {
+    checks.textContent = checkDraft(answer.value)
+    example.textContent = previous === undefined ? 'try mine' : 'restore yours'
+  }
+  answer.oninput = () => {
+    previous = undefined
+    score()
+  }
+  example.onclick = () => {
+    if (previous === undefined) {
+      previous = answer.value
+      answer.value = 'don’t go to court 4 on saturday.'
+    } else {
+      answer.value = previous
+      previous = undefined
+    }
+    score()
+  }
+  score()
+}

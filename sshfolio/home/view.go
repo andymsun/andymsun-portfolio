@@ -198,6 +198,10 @@ func (m *Model) page(w, h int) view {
 			}
 			add(c.ink, s)
 		}
+		if p.ID == "research" {
+			lines = append(lines, "")
+			add(c.green, "e  try to write a wrong answer that scores 2/2")
+		}
 		if p.ID == "why" {
 			lines = append(lines, "")
 			add(c.green, SSH)
@@ -250,6 +254,12 @@ func (m *Model) promptLine(w int, prefix string) string {
 
 func (m *Model) commands(w, h int) view {
 	lines := []string{m.promptLine(w, "~/ ")}
+	if cmd, args := splitLine(m.input.Value()); cmd == "check" {
+		lines = append(lines, "")
+		lines = append(lines, wrap(m.colors.green+checkDraft(args), w)...)
+		lines = append(lines, wrap("write a wrong answer that scores 2/2. these checks look for two phrases.", w)...)
+		return view{lines: lines, footer: "type after check · enter to keep · esc back"}
+	}
 	if len(m.matches) == 0 {
 		msg := "no match. try /coffee, /research or /contact."
 		if m.recipeCode {
