@@ -65,6 +65,10 @@ exhibits.tapdance = function tapdance(root, state) {
   }
   field.oninput = () => {
     const value = field.value
+    if (!value && pasted) {
+      pasted = false
+      missed.clear()
+    }
     if (value.length >= previous.length && !pasted) {
       for (let i = 0; i < value.length; i++) {
         if (value[i] === previous[i] || value[i] === target[i]) continue
@@ -85,8 +89,7 @@ exhibits.tapdance = function tapdance(root, state) {
     }
     if (e.ctrlKey && e.key === 'u') {
       e.preventDefault()
-      field.value = previous = ''
-      render()
+      start(target)
     }
   }
   retry.onclick = () => start([...missed].join(' '))

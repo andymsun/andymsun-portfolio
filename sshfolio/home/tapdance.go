@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/x/ansi"
 )
 
 type typing struct {
@@ -43,10 +42,13 @@ func (t *typing) input(msg tea.KeyMsg) {
 			t.restart(t.original)
 		}
 	case tea.KeyCtrlU:
-		t.hits = nil
+		t.restart(t.target)
 	case tea.KeyBackspace, tea.KeyDelete, tea.KeyCtrlH:
 		if n := len(t.hits); n > 0 {
 			t.hits = t.hits[:n-1]
+			if n == 1 && t.pasted {
+				t.restart(t.target)
+			}
 		}
 	case tea.KeyRunes, tea.KeySpace:
 		if msg.Paste {
@@ -78,19 +80,15 @@ func (t *typing) input(msg tea.KeyMsg) {
 }
 
 func (t *typing) view(c *palette, w, h int) view {
-	lines := []string{c.accent + "tapdance"}
-	if h >= 12 {
-		lead := pages["tapdance"].Body[0]
-		if t.target != t.original {
-			lead = "same test. just the words you had to fix."
-		}
-		lines = append(lines, wrap(lead, w)...)
-	}
-	if h >= 8 {
-		lines = append(lines, "")
-	}
+	// The line uses single-column keys. Wrap the letters and their marks together.
+	var lines []string
 	var row, marks strings.Builder
 	for i, r := range t.target {
+		if i > 0 && i%w == 0 {
+			lines = append(lines, row.String(), marks.String())
+			row.Reset()
+			marks.Reset()
+		}
 		style := c.ink
 		switch {
 		case i == len(t.hits):
@@ -108,31 +106,58 @@ func (t *typing) view(c *palette, w, h int) view {
 		row.WriteString(style)
 		row.WriteRune(r)
 	}
-	lines = append(lines, strings.Split(ansi.Hardwrap(row.String(), w, true), "\n")...)
-	lines = append(lines, strings.Split(ansi.Hardwrap(marks.String(), w, true), "\n")...)
-	if h >= 8 {
-		lines = append(lines, "")
-	}
+	lines = append(lines, row.String(), marks.String())
 	msg := "type the line above. backspace fixes a letter."
+	short := "^U clear   esc back"
 	if t.done() {
 		msg = "well. you just used it."
+		short = "↵ again   esc back"
 		if t.target != t.original {
 			msg = "got it."
 		}
 		if t.pasted {
 			msg = "pasted. enter to try the line yourself."
+			short = "pasted · ↵ retry  esc"
 		} else if len(t.missed) > 0 {
 			msg += " ↵ practice “" + strings.Join(t.missed, " ") + "”"
+			short = "↵ retry " + strings.Join(t.missed, " ") + "  esc"
 		} else {
 			msg += " ↵ whole line again"
 		}
 	} else if slices.Contains(t.hits, false) {
 		msg = "the × marks the part to fix."
+		short = "× fix   ^U clear   esc"
 	}
-	lines = append(lines, wrap(msg, w)...)
+	if len(lines) > h {
+		at := min(2*(len(t.hits)/w), len(lines)-2)
+		return view{lines: lines[at : at+2], footer: short}
+	}
+	message := wrap(msg, w)
+	if len(lines)+len(message) > h {
+		return view{lines: lines, footer: short}
+	}
+	space := h - len(lines) - len(message)
+	var intro []string
+	if space > 0 {
+		intro = append(intro, c.accent+"tapdance")
+	}
+	if h >= 12 {
+		lead := pages["tapdance"].Body[0]
+		if t.target != t.original {
+			lead = "same test. just the words you had to fix."
+		}
+		if s := wrap(lead, w); len(s)+3 <= space {
+			intro = append(intro, s...)
+		}
+	}
+	if len(intro)+2 <= space {
+		intro = append(intro, "")
+		lines = append(lines, "")
+	}
+	lines = append(append(intro, lines...), message...)
 	hint := "ctrl+u clear   ctrl+k index   esc back"
 	if w < 39 {
-		hint = "ctrl+u clear   esc back"
+		hint = "^U clear   esc back"
 	}
 	return view{lines: lines, footer: hint}
 }

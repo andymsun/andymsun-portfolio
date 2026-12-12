@@ -126,3 +126,24 @@ func TestShortWindowKeepsContactAndExit(t *testing.T) {
 	v.press(tea.KeyEnter)
 	v.see("andy@andymsun.com")
 }
+
+func TestTypingAfterClearingAPaste(t *testing.T) {
+	v := arrive(t)
+	v.Resize(22, 6)
+	v.typeIn("1")
+	v.typeIn("t")
+	v.paste("maybe i am that one user.")
+	v.see("pasted")
+	v.press(tea.KeyCtrlU)
+	v.typeIn("max")
+	v.press(tea.KeyBackspace)
+	v.typeIn("ybe i am that one user.")
+	v.see("retry maybe")
+	v.Resize(80, 24)
+	v.see("practice “maybe”")
+	v.press(tea.KeyEnter)
+	v.typeIn("maybe")
+	v.see("got it.")
+	v.press(tea.KeyEsc)
+	v.see("you used it too.")
+}
