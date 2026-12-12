@@ -74,7 +74,13 @@
   }
   function draw() {
     if (state.page === 'home')
-      drawRoom(canvas, state.frame, state.light, menu[state.selected]?.hash.slice(1))
+      drawRoom(
+        canvas,
+        state.frame,
+        state.light,
+        menu[state.selected]?.hash.slice(1),
+        !state.brew?.cup || state.brew.temperature > 42,
+      )
   }
   function animate() {
     clearInterval(timer)
@@ -200,7 +206,22 @@
     const id = redirects[name] || (pages.has(name) ? name : 'home')
     show(id, !initial, initial)
   }
-  const prompt = commandMenu({ pages, go, previous, state })
+  const prompt = commandMenu({
+    pages,
+    go,
+    previous,
+    state,
+    suspend() {
+      active?.pause?.()
+    },
+    resume() {
+      active?.resume?.()
+    },
+    replay(recipe) {
+      go('coffee')
+      active.load(recipe)
+    },
+  })
   back.onclick = previous
   $$('#shell a[href^="#"]').forEach((a, i) => {
     if (!a.id) a.id = 'link-' + i
@@ -263,6 +284,9 @@
       e.preventDefault()
       prompt.show(k)
     }
+  })
+  document.addEventListener('keyup', (e) => {
+    if (e.key === ' ') active?.release?.()
   })
   addEventListener('popstate', () => {
     prompt.close()

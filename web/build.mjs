@@ -77,6 +77,10 @@ const html = `<!doctype html>
   <script defer src="web/exhibits.js"></script>
   <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
+  <link rel="stylesheet" href="web/brew.css">
+  <script defer src="web/recipe.js"></script>
+  <script defer src="web/brew-art.js"></script>
+  <script defer src="web/brew.js"></script>
   <script defer src="web/commands.js"></script>
   <script defer src="web/home.js"></script>
 </head>
@@ -86,7 +90,7 @@ const html = `<!doctype html>
   <header>
     <a class="brand" href="#home"><img src="web/house.svg" width="20" height="20" alt="">andy@home</a>
     <button id="back" hidden>← back</button>
-    <span id="cup" hidden></span>
+    <a id="cup" href="#coffee" hidden></a>
     <nav aria-label="Shortcuts"><a href="#resume">résumé</a><a href="#contact">contact</a></nav>
     <time class="enhanced" id="clock"></time>
   </header>

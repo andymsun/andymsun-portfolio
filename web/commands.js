@@ -1,4 +1,4 @@
-function commandMenu({ pages, go, previous, state }) {
+function commandMenu({ pages, go, previous, state, replay, suspend, resume }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'commands'
   dialog.setAttribute('aria-labelledby', 'ask')
@@ -82,6 +82,19 @@ function commandMenu({ pages, go, previous, state }) {
       .map((c, i) => ({ ...c, score: scores[i] }))
       .filter((c) => c.score && (q || c.id !== state.page))
       .sort((a, b) => b.score - a.score)
+    const isRecipe = /^(?:\/?(?:brew|coffee)\s+)?v[0-9]+-/i.test(input.value.trim())
+    if (isRecipe) {
+      const recipe = handBrew.parse(input.value)
+      matches = recipe
+        ? [
+            {
+              id: 'brew',
+              title: 'repeat ' + recipe.dose + ' g / ' + recipe.water + ' g',
+              run: () => replay(recipe),
+            },
+          ]
+        : []
+    }
     list.replaceChildren()
     for (const [i, c] of matches.entries()) {
       const el = document.createElement('div')
@@ -97,6 +110,8 @@ function commandMenu({ pages, go, previous, state }) {
       list.append(el)
     }
     status.textContent = matches.length ? '' : 'no match. try /projects, /research or /contact.'
+    if (isRecipe && !matches.length)
+      status.textContent = 'invalid recipe. paste the complete v1 code from a receipt.'
     select(0)
   }
   function run(n) {
@@ -109,10 +124,12 @@ function commandMenu({ pages, go, previous, state }) {
   function show(initial = '') {
     input.value = initial
     recent = -1
+    suspend()
     dialog.showModal()
     input.focus()
     filter()
   }
+  dialog.onclose = resume
   dialog.querySelector('#close').onclick = () => dialog.close()
   dialog.querySelector('form').onsubmit = (e) => {
     e.preventDefault()
@@ -139,6 +156,7 @@ function commandMenu({ pages, go, previous, state }) {
       k === 'Tab' &&
       !e.shiftKey &&
       input.value &&
+      !input.value.includes('v1-') &&
       matches[index] &&
       input.value !== matches[index].id
     ) {

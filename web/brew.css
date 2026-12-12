@@ -1,0 +1,79 @@
+#coffee.exhibit .prose { width: min(100%, 970px); }
+#coffee.exhibit h2 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.brew-room { display: grid; grid-template-columns: 44fr 51fr; align-items: center; gap: 5%; }
+.still { text-align: center; align-self: center; }
+.apparatus { display: block; width: 100%; touch-action: none; }
+.apparatus:enabled, .brew-actions .act { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.apparatus:enabled:active { cursor: grabbing; }
+.instrument { color: var(--green); font-size: .85em; min-height: 1.65em; font-variant-numeric: tabular-nums; }
+.brew-path, .reading, .ticket div, .dial { display: flex; align-items: center; justify-content: space-between; gap: .55em; }
+.brew-path { color: var(--accent); font-size: .86em; }
+.brew-panel h3 { font-size: clamp(1.6rem, 2.65vw, 2.05rem); line-height: 1.17; letter-spacing: -.06em; margin-bottom: .65em; }
+.dials { display: grid; grid-template-columns: 1fr 1fr; gap: .75em 1.25em; }
+.dial { border-block: 1px solid var(--rule); gap: 0; text-align: center; }
+.dial.adjusting { border-color: var(--accent); }
+.dial span { padding: .4em 0; line-height: 1.4; }
+.dial small { display: block; color: var(--muted); font-size: .82em; }
+.dial b { font-weight: normal; }
+.dial button { min-width: 2.7rem; align-self: stretch; font-size: 1.15em; color: var(--accent); }
+.dial button:disabled { color: var(--dim); }
+.dials.locked { display: flex; gap: .75em; flex-wrap: wrap; justify-content: space-between; }
+.dials.locked button { display: none; }
+.dials.locked .dial { border: 0; text-align: left; }
+.reading { align-items: baseline; line-height: 1.2; margin-top: 1.2em; }
+.reading strong { font-size: 1.62em; font-weight: normal; color: var(--ink); }
+.reading span { color: var(--green); }
+.meter { position: relative; height: .67em; background: #493b35; margin: .55em 0; }
+.meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--accent) 0 7px, transparent 7px 9px); }
+.meter b { position: absolute; top: -.22em; bottom: -.22em; border-left: 2px solid var(--ink); }
+.guide { color: var(--muted); margin: 1.1em 0; min-height: 3.1em; }
+.brew-actions { gap: .5em; }
+.sub { text-wrap: balance; font-size: .8em; color: var(--muted); line-height: 1.65; margin: 1em 0 .3em; white-space: pre-wrap; }
+.save-receipt { font-size: .88em; display:inline-flex; align-items:center; min-height: 2.7em; color: var(--green); }
+.recall { gap: 1.3em; }
+.recall button { color: var(--green); font-size: .87em; padding: .3em 0; border: 0; text-decoration: underline; text-underline-offset: .3em; }
+.ticket { margin: 1em 0; border-block: 1px dashed var(--dim); padding: 1em 0; }
+.ticket div { line-height: 1.8; font-size: .94em; align-items: baseline; }
+.ticket span:last-child { color: var(--green); text-align: right; }
+.ticket code { display: block; color: var(--gold); margin-top: 1em; font-size: .92em; user-select: all; }
+#coffee.exhibit .more { margin-top: 1.65em; }
+#coffee.exhibit .more p { margin: .5em 0 1em; }
+#coffee .more a { color: var(--muted); }
+#cup { font-size: .92em; }
+@media (min-width: 53rem) {
+  main:has(#coffee.exhibit:not([hidden])) { padding-block: 1.6rem; }
+  #coffee.exhibit .prose { font-size: clamp(.91rem, 1.16vw, 1rem); }
+}
+@media (max-width: 52rem) {
+  .brew-room { grid-template-columns: minmax(0, 1fr); gap: .25em; }
+  .brew-panel { width: min(100%, 28rem); margin: auto; }
+  .still { width: min(49vw, 15rem, 26svh); margin: auto; }
+  .instrument { font-size: .8em; }
+  .dials { gap: .45em .75em; }
+  .dial button { min-height: 44px; min-width: 40px; }
+  .reading { margin-top: .8em; }
+  .guide { margin: .8em 0; }
+  .brew-panel h3 { margin: .12em 0 .55em; }
+  .sub { text-wrap: balance; font-size: .82em; margin-top: .75em; }
+  .ticket { margin: .8em 0; }
+  #coffee.exhibit .more { margin: .65em auto 0; max-width: 28rem; }
+}
+@media (max-width: 28rem) {
+  #coffee .stage[data-phase="receipt"] .still { display: none; }
+  .dials.locked { gap: .55em; }
+  .dial span { font-size: .94em; }
+  .dial button { min-width: 35px; }
+  .ticket span:first-child { min-width: 8ch; }
+  .ticket div { margin: .3em 0; line-height: 1.5; }
+  .brew-actions button { padding-inline: .6em; }
+  .guide { min-height: auto; }
+  #coffee .more { flex-direction: column; align-items: stretch; }
+  #coffee .more a { display: block; }
+}
+@media (max-width: 23rem) {
+  .dials { gap: .5em; }
+  .dial span { font-size: .85em; }
+  .dial button { min-width: 32px; }
+  .reading strong { font-size: 1.42em; }
+  .reading span { font-size: .94em; }
+}
