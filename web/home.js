@@ -74,7 +74,9 @@
     return
   }
 
+  state.papers = deskPapers(state)
   function updateClock() {
+    state.papers.clock()
     clock.textContent = 'chicago ' + chicago.format(new Date()).toLowerCase()
   }
   function draw() {
@@ -84,7 +86,9 @@
         state.frame,
         state.light,
         menu[state.selected]?.hash.slice(1),
-        !state.brew?.cup || state.brew.temperature > 42,
+        !state.brew.cup || (state.brew.temperature > 42 && state.brew.remaining > 0),
+        state.papers.objects,
+        state.mug,
       )
   }
   function animate() {
@@ -108,7 +112,11 @@
     }
   }
   reduced.onchange = () => toggleMotion(!reduced.matches)
-  document.addEventListener('visibilitychange', animate)
+  document.addEventListener('visibilitychange', () => {
+    updateClock()
+    draw()
+    animate()
+  })
 
   for (const [id, label, x, y, w, h] of [
     ['train', 'last local', 39, 17, 122, 49],
@@ -118,6 +126,7 @@
     ['contact', 'get in touch', 9, 126, 44, 13],
     ['about', 'about me', 171, 111, 29, 25],
     ['courts', 'badminton', 141, 124, 23, 15],
+    ['under', 'under the cup', 102, 125, 39, 14],
     ['lamp', 'turn off lamp', 3, 42, 48, 36],
   ]) {
     const target = document.createElement(id === 'lamp' ? 'button' : 'a')
@@ -134,6 +143,49 @@
       }
     } else target.href = '#' + id
     scene.append(target)
+  }
+
+  const mug = $('.spot[href="#coffee"]')
+  mug.draggable = false
+  let origin,
+    dragged = false
+  mug.onclick = (e) => {
+    if (dragged && e.detail) e.preventDefault()
+    dragged = false
+  }
+  mug.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0 || e.metaKey || e.ctrlKey) return
+    dragged = false
+    origin = { x: e.clientX, y: e.clientY }
+    mug.setPointerCapture(e.pointerId)
+  }
+  mug.onpointermove = (e) => {
+    if (!origin || !mug.hasPointerCapture(e.pointerId)) return
+    const x = e.clientX - origin.x,
+      y = e.clientY - origin.y
+    if (!state.mug && Math.hypot(x, y) < 10) return
+    const scale = 200 / canvas.getBoundingClientRect().width
+    state.mug = {
+      dx: Math.round(Math.max(-135, Math.min(32, x * scale))),
+      dy: Math.round(Math.max(-82, Math.min(17, y * scale))),
+    }
+    mug.classList.add('moving')
+    draw()
+  }
+  function drop() {
+    origin = null
+    state.mug = null
+    mug.classList.remove('moving')
+    draw()
+  }
+  mug.onpointercancel = mug.onlostpointercapture = drop
+  mug.onpointerup = () => {
+    const moved = !!state.mug
+    drop()
+    if (moved) {
+      dragged = true
+      go('under', mug)
+    }
   }
 
   function pick(index, focus = false) {
@@ -189,6 +241,7 @@
     const heading = page.querySelector('h1,h2')
     if (heading.tagName === 'H2') heading.setAttribute('aria-level', '1')
     document.title = (id === 'home' ? 'Andy Sun' : page.dataset.label) + ' · andy@home'
+    state.papers.clock()
     if (exhibits[id] && !stages.has(id)) stages.set(id, setupExhibit(page, state))
     for (const h of page.querySelectorAll('h3')) h.setAttribute('aria-level', '2')
     active = stages.get(id)
@@ -246,6 +299,11 @@
       go('terminal')
       terminal.run(text)
     },
+    carry(snapshot) {
+      state.papers.importCup(snapshot)
+      go('coffee')
+      active.resume()
+    },
     replay(recipe) {
       go('coffee')
       active.load(recipe)
@@ -290,6 +348,11 @@
       return
     }
     if (e.target.matches('input,textarea,select,[contenteditable]')) return
+    if (k === 'm' && state.page === 'home' && state.papers.objects) {
+      e.preventDefault()
+      go('under')
+      return
+    }
     if (k === '/' || k === '?') {
       e.preventDefault()
       prompt.show()

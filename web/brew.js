@@ -1,5 +1,5 @@
 exhibits.coffee = function coffee(root, state) {
-  const b = (state.brew = new PourOver())
+  const b = state.brew
   const $ = (s) => root.querySelector(s)
   const phases = ['grind', 'bloom', 'pour', 'draw', 'taste', 'receipt']
   const titles = [
@@ -30,7 +30,6 @@ exhibits.coffee = function coffee(root, state) {
   method.textContent =
     'this is a simulation. some water stays in the grounds. the rest drains faster when there’s more above the bed. the model estimates how much coffee dissolves from contact time, grind, roast and heat. taste notes are my guesses.'
   notes.append(method)
-  const cup = document.querySelector('#cup')
   root.innerHTML = `
     <div class="brew-room">
       <div class="still">
@@ -52,6 +51,11 @@ exhibits.coffee = function coffee(root, state) {
           <button class="copy-recipe">copy recipe</button>
         </div>
         <div class="sub"></div>
+        <div class="carry-row" hidden>
+          <a href="#under">look under the cup</a>
+          <button class="carry">carry this cup</button>
+          <p class="pocket-code" role="status"></p>
+        </div>
         <a class="save-receipt" download="andy-home-receipt.txt" hidden>save receipt with tasting notes</a>
         <div class="actions recall">
           <button class="last">repeat last cup</button>
@@ -149,10 +153,6 @@ exhibits.coffee = function coffee(root, state) {
     ]
     $('.save-receipt').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text.join('\n'))
   }
-  function updateCup() {
-    cup.hidden = !b.cup
-    if (b.cup) cup.textContent = 'pour-over · ' + Math.round(b.temperature) + '°c'
-  }
   function update() {
     const p = b.phase,
       r = b.recipe,
@@ -178,7 +178,11 @@ exhibits.coffee = function coffee(root, state) {
           localStorage.setItem(lastKey, handBrew.code(r))
         } catch {}
       }
+      $('.carry-row').hidden = !b.cup
+      $('.carry').textContent = 'carry this cup'
+      $('.pocket-code').textContent = ''
       if (p === 'receipt') receipt()
+      if (b.cup || p === 'grind') state.papers.save()
       $('.last').hidden = !lastRecipe
       $('[role=status]').textContent = titles[idx]
     }
@@ -262,7 +266,13 @@ exhibits.coffee = function coffee(root, state) {
         const latest = b.cup.sips.at(-1)
         reading(
           b.temperature.toFixed(1) + '°c',
-          b.warmth + ' · ' + formatTime(b.seconds),
+          b.warmth +
+            ' · ' +
+            (b.seconds >= 86400
+              ? Math.floor(b.seconds / 86400) + 'd ago'
+              : b.seconds >= 3600
+                ? Math.floor(b.seconds / 3600) + 'h ago'
+                : formatTime(b.seconds)),
           b.temperature / 100,
           0.6,
         )
@@ -282,7 +292,7 @@ exhibits.coffee = function coffee(root, state) {
         primary = 'repeat'
         instrument = Math.round(b.temperature) + '°c · ' + b.warmth
         tip = handBrew.advice(r, b.result)
-        help = 'simulation · paste the code into / on web or ssh'
+        help = 'repeat starts hot. carry keeps the clock and your sips.'
         break
     }
     $('.instrument').textContent = instrument
@@ -299,7 +309,6 @@ exhibits.coffee = function coffee(root, state) {
         ? label + ' with the ' + (p === 'grind' ? 'grinder' : p === 'taste' ? 'cup' : 'kettle')
         : titles[idx],
     )
-    updateCup()
     draw()
   }
   function draw() {
@@ -337,6 +346,7 @@ exhibits.coffee = function coffee(root, state) {
     release()
     const phase = b.phase
     fn()
+    if (b.cup) state.papers.save()
     paint()
     if (phase !== b.phase) $('h3').focus({ preventScroll: true })
   }
@@ -344,6 +354,7 @@ exhibits.coffee = function coffee(root, state) {
     const r = b.recipe
     if (b.auto) release()
     b.act()
+    if (b.cup) state.papers.save()
     lastPour = performance.now()
     if (
       b.stop ||
@@ -396,7 +407,7 @@ exhibits.coffee = function coffee(root, state) {
     frame()
   }
   window.addEventListener('blur', release)
-  setInterval(updateCup, 10000)
+  $('.carry').onclick = () => copyCup(b, state.papers, $('.carry'), $('.pocket-code'))
   return {
     load(recipe) {
       change(() => b.repeat(recipe))

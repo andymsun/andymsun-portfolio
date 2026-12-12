@@ -20,7 +20,7 @@ body, h1, h2, h3, p, ol, ul, figure { margin: 0; }
 button, input, select, textarea, kbd, code { font: inherit; color: inherit; }
 button { padding: 0; background: none; border: none; cursor: pointer; }
 button:disabled { cursor: default; }
-button, a, input { touch-action: manipulation; }
+button, a, input { touch-action: manipulation; -webkit-tap-highlight-color: #ff955c33; }
 a { color: var(--accent); text-underline-offset: .25em; text-decoration-thickness: 1px; }
 a, p, h1, h2, h3, code { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }

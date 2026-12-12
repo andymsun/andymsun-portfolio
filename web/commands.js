@@ -1,4 +1,4 @@
-function commandMenu({ pages, go, previous, state, replay, suspend, resume, shell }) {
+function commandMenu({ pages, go, previous, state, carry, replay, suspend, resume, shell }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'commands'
   dialog.setAttribute('aria-labelledby', 'ask')
@@ -6,7 +6,7 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
     <form autocomplete="off">
       <div class="cmd-head"><label for="query" id="ask">where to?</label><button type="button" id="close">esc · close</button></div>
       <div class="cmd-line"><span aria-hidden="true">~/</span>
-        <input id="query" type="text" name="command" placeholder="try coffee or who are you?" autocapitalize="off"
+        <input id="query" type="text" name="command" maxlength="384" placeholder="try coffee or who are you?" autocapitalize="off"
           role="combobox" aria-expanded="true" aria-controls="choices" aria-autocomplete="list" autocomplete="off" spellcheck="false">
         <button aria-label="Run command">↵</button>
       </div>
@@ -65,6 +65,23 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
     active.scrollIntoView({ block: 'nearest' })
   }
   function match(value) {
+    if (cupQuery(value)) {
+      const snapshot = pocket.unpack(value)
+      return snapshot
+        ? [
+            {
+              id: 'cup',
+              score: 6,
+              title:
+                'pick up cup · ' +
+                snapshot.times.length +
+                ' sips' +
+                (snapshot.slot >= 0 ? ' + dinner slip' : ''),
+              run: () => carry(snapshot),
+            },
+          ]
+        : []
+    }
     const q = clean(value.trim().replace(/\.md$/i, ''))
       .replace(/^(?:cat|open|cd|less) /, '')
       .replace(/^projects /, '')
@@ -108,6 +125,9 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
     }
     return matches
   }
+  function cupQuery(value) {
+    return /^(?:\/?cup\s+)?c\d+\./i.test(value.trim())
+  }
   function recipeQuery(value) {
     return /^(?:\/?(?:brew|coffee)\s+)?v[0-9]+-/i.test(value.trim())
   }
@@ -135,6 +155,8 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
     status.textContent = matches.length ? '' : 'no match. try /projects, /research or /contact.'
     if (isRecipe && !matches.length)
       status.textContent = 'invalid recipe. paste the complete v1 code from a receipt.'
+    if (cupQuery(value) && !matches.length)
+      status.textContent = 'incomplete cup. copy the full c1 code, including the last two characters.'
     select(0)
   }
   function run(n) {
@@ -182,7 +204,9 @@ function commandMenu({ pages, go, previous, state, replay, suspend, resume, shel
       k === 'Tab' &&
       !e.shiftKey &&
       input.value &&
-      !input.value.includes('v1-') &&
+      !cupQuery(input.value) &&
+      !recipeQuery(input.value) &&
+      !/^(?:grep|find|check)\s/i.test(input.value) &&
       matches[index] &&
       input.value !== matches[index].id
     ) {

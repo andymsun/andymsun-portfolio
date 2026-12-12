@@ -1,5 +1,5 @@
 // Pixels are in desk coordinates, shared with the links in the room.
-function drawRoom(canvas, t, light = true, screen = '', hot = true) {
+function drawRoom(canvas, t, light = true, screen = '', hot = true, objects = 0, mug = null) {
   const c = canvas.getContext('2d'),
     D = '#211b27',
     S = '#372838',
@@ -241,15 +241,14 @@ function drawRoom(canvas, t, light = true, screen = '', hot = true) {
   r(71, 75, 2, 1, '#93bc8a')
   const icons = {
     coffee:
-      '....a...a../...a...a.../....a...a../.........../bbbbbbbbbb../bccccccccbbb/bccccccccb.b/bcdccccdcb.b/bccccccccbbb/bcceeeeccb./.bbbbbbbb.',
+      'bbbbbbbbbb../.acccccca.../..acccca..../...aaaa...../....bb....../.....c....../bbbbbbbbbb../bcdccccdcb.b/bccccccccbbb/bcceeeeccb./.bbbbbbbb.',
     about:
       '..bbbbb...../..bcccb...../bbbbbbbbbbbb/bccccccccccb/bccbdddbcccb/bcbddcddbccb/bcbdcaddbccb/bcbdddddbccb/bccbdddbcccb/bccccccccccb/bbbbbbbbbbbb',
     why: 'bbbbbbbbbbbb/bccceccccccb/bddddddddddb/bdcddddddddb/bddcdddddddb/bdddcddddddb/bddcdddddddb/bdcddccccddb/bddddddddddb/bbbbbbbbbbbb',
     contact:
       'bbbbbbbbbbbb/bccccccccccb/bdbccccccbdb/bcdbccccbdcb/bccdbccbdccb/bcccdbbdcccb/bccccddccccb/bccccccccccb/bbbbbbbbbbbb',
   }
-  if (icons[screen])
-    sprite(83, 82, icons[screen], { a: '#bc9178', b: Y, c: W, d: D, e: R })
+  if (icons[screen]) sprite(83, 82, icons[screen], { a: '#bc9178', b: Y, c: W, d: D, e: R })
   else
     sprite(
       83,
@@ -267,7 +266,32 @@ function drawRoom(canvas, t, light = true, screen = '', hot = true) {
   r(49, 123, 87, 2, D)
   r(80, 121, 23, 2, '#c0886b')
   r(49, 122, 87, 1, '#dda374')
-  // cup
+  // Dinner slip, then the long strip of thermal paper under the mug.
+  if (objects & 1) {
+    for (let j = 0; j < 12; j++)
+      r(105 + Math.floor(j / 3), 125 + j, 37, 1, j === 11 ? '#664039' : '#d4d299')
+    r(109, 126, 2, 9, '#829256')
+    r(113, 127, 16, 1, '#654330')
+    r(114, 129, 9, 1, '#967053')
+    for (let i = 0; i < 6; i++) r(115 + 3 * i, 132, 2, 2, '#567251')
+  }
+  if (objects & 2) {
+    for (let j = 0; j < 20; j++) {
+      const x = 121 - Math.floor(j / 2)
+      r(x + 1, 118 + j, 30, 1, '#563236')
+      r(x, 117 + j, 30, 1, '#f3cea0')
+      if (j % 3 === 1) r(x + 4, 117 + j, 12 + (j % 7), 1, '#9d6047')
+    }
+    for (let i = 0; i < 10; i++) r(112 + 3 * i, 137, 2, 1, '#f3cea0')
+    r(119, 134, 11, 1, '#653e35')
+    r(132, 134, 6, 1, '#653e35')
+  }
+  // A ring stays where the mug was.
+  if (mug) {
+    for (let i = 0; i < 26; i++) r(148 + Math.sin(i / 4) * 9, 118 + Math.cos(i / 4) * 3, 2, 1, '#572b2d70')
+    c.save()
+    c.translate(mug.dx, mug.dy)
+  }
   r(139, 119, 28, 4, '#532b2e')
   r(157, 105, 8, 11, W)
   r(157, 107, 6, 7, B)
@@ -285,6 +309,7 @@ function drawRoom(canvas, t, light = true, screen = '', hot = true) {
     for (let i = 0; i < 2; i++)
       for (let j = 0; j < 12; j++)
         r(146 + i * 6 + Math.sin(j * 0.6 + t * 0.45 + i) * 1.6, 100 - j, 2, 1, '#fce2b488')
+  if (mug) c.restore()
   // paper + pen
   for (let i = 0; i < 10; i++) r(20 - i, 128 + i, 32, 1, '#edc28c')
   for (let i = 0; i < 3; i++) r(24 - i * 2, 130 + i * 2, 12 - i * 2, 1, '#b17b5d')

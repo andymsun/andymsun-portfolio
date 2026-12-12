@@ -108,6 +108,16 @@
     "links": [{"text": "pull an espresso in the original editor", "url": "editor.html#machine"}]
   },
   {
+    "id": "under",
+    "title": "under the cup",
+    "aliases": ["mess", "ticket", "receipt", "where is my dinner ticket", "papers", "under the cup", "cup", "where did i put it"],
+    "body": [
+      "confirm a time in when2eat and you get a dinner slip. make coffee and the receipt goes on top.",
+      "a recipe makes a new cup. the cup code carries the one you’re drinking, down to the last sip. if there’s a dinner slip under it, that comes too."
+    ],
+    "items": ["when2eat", "coffee"]
+  },
+  {
     "id": "about",
     "title": "a little about me",
     "aliases": ["who", "who is andy", "who are you", "tell me about yourself", "tell me about you", "bio", "hci", "interests", "flushing", "queens", "uchicago", "photography", "hi", "hello", "hey", "yo"],

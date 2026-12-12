@@ -23,6 +23,10 @@ type position struct {
 }
 
 type Model struct {
+	papers   *pile
+	artFlags int
+	cupCode  bool
+	carried  pocket
 	terminal shell
 	position
 	stack          []position
@@ -44,11 +48,12 @@ type Model struct {
 func New(profile termenv.Profile, w, h int) *Model {
 	input := textinput.New()
 	input.Prompt = ""
-	input.CharLimit = 180
+	input.CharLimit = 384
 	input.Cursor.SetMode(cursor.CursorStatic)
 	input.KeyMap.Paste.SetEnabled(false) // never read the server clipboard
 	input.Focus()
-	m := &Model{exhibits: exhibits(), colors: newPalette(profile), input: input}
+	papers := &pile{brew: newBrewer(), dinner: newDinner()}
+	m := &Model{papers: papers, exhibits: exhibits(papers), colors: newPalette(profile), input: input}
 	m.id = "home"
 	m.Resize(w, h)
 	return m
@@ -87,6 +92,9 @@ func (m *Model) open(id string) tea.Cmd {
 		}
 		m.stack = append(m.stack, m.position)
 	}
+	if id == "under" {
+		m.papers.lifted = false
+	}
 	m.position = position{id: id}
 	return nil
 }
@@ -118,6 +126,15 @@ func (m *Model) filter() {
 	m.choice = 0
 	value := strings.TrimSpace(m.input.Value())
 	m.recipeCode = codePrefix.MatchString(value)
+	m.cupCode = cupPrefix.MatchString(value)
+	if m.cupCode {
+		m.matches = nil
+		if cup, ok := unpack(value); ok {
+			m.carried = cup
+			m.matches = []string{"coffee"}
+		}
+		return
+	}
 	if m.recipeCode {
 		m.matches = nil
 		if r, ok := parseRecipe(value); ok {
@@ -147,15 +164,21 @@ func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
 			return m.run(text)
 		}
 		m.remember(text)
+		if m.cupCode {
+			m.papers.restore(m.carried)
+			if m.id == "coffee" {
+				m.notes = false
+			}
+		}
 		if m.recipeCode {
-			m.exhibits["coffee"].(*brewer).repeat(m.replay)
+			m.papers.brew.repeat(m.replay)
 			if m.id == "coffee" {
 				m.notes = false
 			}
 		}
 		return m.open(id)
 	case tea.KeyTab:
-		if n > 0 && !m.recipeCode && !shellCommand(m.input.Value()) {
+		if n > 0 && !m.recipeCode && !m.cupCode && !shellCommand(m.input.Value()) {
 			m.input.SetValue(m.matches[m.choice])
 			m.input.CursorEnd()
 			m.filter()
@@ -271,6 +294,9 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	items := pages[m.id].Items
 	_, h := m.space()
 	k := key.String()
+	if k == "m" && m.papers.any() && (m.id == "home" || m.id == "when2eat" || m.id == "coffee") {
+		return m.open("under")
+	}
 	if m.id == "research" && k == "e" {
 		m.begin("check ")
 		return nil
@@ -278,6 +304,23 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	if play := m.exhibits[m.id]; play != nil {
 		if !m.notes {
 			switch ex := play.(type) {
+			case *pile:
+				if k == "c" {
+					return m.open("coffee")
+				}
+				if k == "d" {
+					return m.open("when2eat")
+				}
+				if (k == "enter" || k == " ") && !(ex.hasTicket() && ex.hasCup()) {
+					if ex.hasCup() {
+						return m.open("coffee")
+					}
+					return m.open("when2eat")
+				}
+			case *brewer:
+				if k == "c" && ex.stage >= taste {
+					return m.open("under")
+				}
 			case *drafts:
 				if ex.choice != "" && (k == "enter" || k == " ") {
 					return m.open("courts")

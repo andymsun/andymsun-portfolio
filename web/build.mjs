@@ -88,11 +88,13 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="web/home.css">
   <link rel="stylesheet" href="web/exhibits.css">
   <link rel="stylesheet" href="web/brew.css">
+  <link rel="stylesheet" href="web/papers.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
   <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
   <script defer src="web/recipe.js"></script>
+  <script defer src="web/pocket.js"></script>
   <script defer src="web/brew-art.js"></script>
   <script defer src="web/brew.js"></script>
   <script defer src="web/commands.js"></script>
@@ -128,7 +130,7 @@ const html = `<!doctype html>
     </div>
     <form autocomplete="off">
       <label for="line">andy@home <span class="cwd">~/</span> $</label>
-      <input id="line" aria-label="Portfolio command" placeholder="help, ls projects, cat about.md" autocapitalize="off" spellcheck="false" maxlength="260">
+      <input id="line" aria-label="Portfolio command" placeholder="help, ls projects, cat about.md" autocapitalize="off" spellcheck="false" maxlength="384">
       <button aria-label="Run command">↵</button>
     </form>
   </section>

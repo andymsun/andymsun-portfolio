@@ -74,8 +74,12 @@ func (m *Model) welcome(w, h int) view {
 	if c.profile <= termenv.ANSI256 && w >= 68 && h >= 14 {
 		width := min(w*54/100, w-34, h*200/76)
 		height := min(h, (width*76+100)/200)
-		if m.art == nil {
-			m.art = drawDesk(width, 2*height).rows(m.colors)
+		flags := m.papers.flags()
+		if m.art == nil || m.artFlags != flags {
+			m.artFlags = flags
+			desk := drawDesk(width, 2*height)
+			desk.addPapers(flags)
+			m.art = desk.rows(m.colors)
 		}
 		left = m.art
 		w -= width + 3
@@ -91,7 +95,14 @@ func (m *Model) welcome(w, h int) view {
 	}
 	if h >= 13 && w >= 26 {
 		right = append(right, "")
-		for _, s := range wrap(p.Body[2], w) {
+		copy := p.Body[2]
+		if m.papers.hasCup() && m.papers.hasTicket() {
+			copy = "i know what time dinner is. let me move my coffee."
+			if m.papers.brew.seconds() >= 86400 {
+				copy = "the coffee’s cold. the dinner slip is exactly where i left it."
+			}
+		}
+		for _, s := range wrap(copy, w) {
 			right = append(right, c.muted+s)
 		}
 	}
@@ -262,6 +273,9 @@ func (m *Model) commands(w, h int) view {
 	}
 	if len(m.matches) == 0 {
 		msg := "no match. try /coffee, /research or /contact."
+		if m.cupCode {
+			msg = "incomplete cup. copy the full c1 code."
+		}
 		if m.recipeCode {
 			msg = "invalid recipe. paste the complete v1 code from a receipt."
 		}
@@ -277,6 +291,12 @@ func (m *Model) commands(w, h int) view {
 			title := "/" + id
 			if w > 26 {
 				title = fit(title, 14) + pages[id].Label
+			}
+			if m.cupCode {
+				title = fmt.Sprintf("pick up cup · %d sips", len(m.carried.sips))
+				if m.carried.slot >= 0 {
+					title += " + dinner slip"
+				}
 			}
 			if m.recipeCode {
 				title = fmt.Sprintf("repeat %d g / %d g", m.replay.dose, m.replay.water)
@@ -336,8 +356,15 @@ func (m *Model) heading(w int) string {
 			right = "/resume   /contact    " + right
 		}
 	}
-	if b := m.exhibits["coffee"].(*brewer); !b.served.IsZero() && m.id != "coffee" && w >= 60 {
-		right = fmt.Sprintf("pour-over · %.0f°c   ", b.temperature()) + right
+	if m.papers.any() && m.id == "home" {
+		if w >= 58 {
+			right = "m papers   " + right
+		} else {
+			right = "m papers"
+		}
+		if m.papers.hasCup() && w >= 80 {
+			right = fmt.Sprintf("%.0f°c   ", m.papers.brew.temperature()) + right
+		}
 	}
 	if ansi.StringWidth(name)+ansi.StringWidth(right)+1 > w {
 		return name

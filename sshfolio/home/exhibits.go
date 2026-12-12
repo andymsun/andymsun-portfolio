@@ -40,14 +40,15 @@ type exhibit interface {
 	view(*palette, int, int) view
 }
 
-func exhibits() map[string]exhibit {
+func exhibits(papers *pile) map[string]exhibit {
 	board := &courts{courtBoard: samples.Courts}
 	return map[string]exhibit{
-		"coffee":   newBrewer(),
+		"coffee":   papers.brew,
+		"under":    papers,
 		"courts":   board,
 		"lawvics":  newAudit(),
 		"train":    &train{t: cue, cut: "a", divider: 50},
-		"when2eat": newDinner(),
+		"when2eat": papers.dinner,
 		"samoa":    &drafts{board: board},
 	}
 }
@@ -112,7 +113,7 @@ func (d *dinner) view(c *palette, w, h int) view {
 	action := "find all six"
 	switch {
 	case d.confirmed == d.at:
-		action, msg = "undo dinner", "dinner’s on. now we have to figure out where."
+		action, msg = "undo dinner", "dinner’s on. i put the slip by the mug. m opens it."
 	case mask == everyone:
 		action, msg = "confirm dinner", "wait, everyone can make it??"
 	case !slices.Contains(d.slots[:], everyone):

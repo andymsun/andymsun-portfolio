@@ -172,12 +172,16 @@ class PourOver {
     return Math.max(0, (Date.now() - this.cup.made) / 1000) + this.cup.wait
   }
   get temperature() {
-    if (!this.cup) return 0
+    return this.cup ? this.at(this.seconds) : 0
+  }
+  at(seconds) {
     const { temperature, cup } = this.cup.result
-    return 22 + (temperature - 22) * Math.exp(-this.seconds / (610 * (cup / 250) ** 0.65))
+    return 22 + (temperature - 22) * Math.exp(-seconds / (610 * (cup / 250) ** 0.65))
   }
   get warmth() {
-    const t = this.temperature
+    return this.warmthAt(this.temperature)
+  }
+  warmthAt(t) {
     return t >= 65 ? 'hot' : t >= 50 ? 'warm' : t >= 35 ? 'cool' : 'cold'
   }
   get canRest() {
@@ -249,7 +253,7 @@ class PourOver {
     }
     if (this.phase === 'grind') this.speed = Math.min(8, this.speed + 3.65)
     else if (this.phase === 'taste') {
-      this.cup.sips.push({ time: this.seconds, temp: Math.round(this.temperature), note: this.taste() })
+      this.cup.sips.push(this.sipAt(Math.floor(this.seconds)))
     } else this.pour()
   }
   rest() {
@@ -313,9 +317,18 @@ class PourOver {
     this.reset()
     Object.assign(this.recipe, { dose, grind, temp, roast, rate })
   }
-  taste() {
+  restore({ recipe, start, times }) {
+    this.repeat(recipe)
+    this.cup.made = start * 1000
+    this.cup.sips = times.map((time) => this.sipAt(time))
+  }
+  sipAt(time) {
+    const t = this.at(time)
+    return { time, temp: Math.round(t), note: this.taste(this.warmthAt(t)) }
+  }
+  taste(warmth) {
     const flavor = handBrew.verdict(this.result)
-    if (this.warmth === 'hot') return 'mostly heat right now. try it two minutes later.'
+    if (warmth === 'hot') return 'mostly heat right now. try it two minutes later.'
     const notes = {
       sharp: 'lemon pith. i’d like a little more sweetness.',
       dry: 'strong black tea. that dry finish hangs around.',
@@ -325,9 +338,9 @@ class PourOver {
         this.recipe.roast - 1
       ],
     }
-    if (this.warmth === 'cold')
+    if (warmth === 'cold')
       return flavor === 'sweet' ? 'still sweet, even cold. i’ll take that.' : 'cold now. ' + notes[flavor]
-    if (this.warmth === 'cool')
+    if (warmth === 'cool')
       return flavor === 'sweet'
         ? 'less aroma, more fruit. this is my favorite sip.'
         : 'the edges stand out now. ' + notes[flavor]

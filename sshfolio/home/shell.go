@@ -181,10 +181,16 @@ func (m *Model) run(text string) tea.Cmd {
 			entry.result = "no such page. try ls projects."
 		}
 	default:
-		if codePrefix.MatchString(text) {
+		if cupPrefix.MatchString(text) {
+			if snap, ok := unpack(text); ok {
+				m.papers.restore(snap)
+				return m.open("coffee")
+			}
+			entry.result = "incomplete cup. copy the full c1 code."
+		} else if codePrefix.MatchString(text) {
 			if r, ok := parseRecipe(text); ok {
 				m.remember(text)
-				m.exhibits["coffee"].(*brewer).repeat(r)
+				m.papers.brew.repeat(r)
 				return m.open("coffee")
 			}
 			entry.result = "invalid recipe. paste the complete v1 code from a receipt."
@@ -251,7 +257,7 @@ func (m *Model) shellKey(k tea.KeyMsg) tea.Cmd {
 					}
 				}
 			}
-		} else if ids := search(m.input.Value()); len(ids) > 0 && !codePrefix.MatchString(m.input.Value()) {
+		} else if ids := search(m.input.Value()); len(ids) > 0 && !codePrefix.MatchString(m.input.Value()) && !cupPrefix.MatchString(m.input.Value()) {
 			m.input.SetValue(ids[0])
 		}
 		m.input.CursorEnd()

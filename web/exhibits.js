@@ -22,7 +22,7 @@ function setupExhibit(page, state) {
   return exhibits[page.id](stage, state)
 }
 
-function dinner(root) {
+function dinner(root, state) {
   const { people, days, hours, slots } = samples.dinner
   const masks = [...slots]
   let at = 12,
@@ -43,6 +43,7 @@ function dinner(root) {
       <div class="guests">
         <div role="status"><h3></h3><ul></ul><p></p></div>
         <div class="actions"><button class="primary"></button><button class="availability"></button></div>
+        <a class="to-desk" href="#home" hidden>find the slip on my desk</a>
       </div>
     </div>
     <div class="footnote"><span id="dinner-keys">arrows pick a time · space changes your availability · enter finds or confirms</span><button class="reset">reset</button></div>`
@@ -73,13 +74,15 @@ function dinner(root) {
       .join('')
     const alternate = masks.findIndex((n) => n === everyone - 1)
     let msg
-    if (done) msg = 'dinner’s on. now we have to figure out where.'
+    if (done) msg = 'dinner’s on. i put the slip by the mug.'
     else if (all) msg = 'wait, everyone can make it??'
     else if (!masks.includes(everyone)) msg = 'no overlap yet. could you make ' + time(alternate) + '?'
     else if (!(mask & 2)) msg = 'the person paying can’t come.'
     else if (mask === everyone - 1) msg = 'you’re the only one missing.'
     else msg = 6 - free + ' would miss dinner. try a different time.'
     root.querySelector('.guests p').textContent = msg
+    root.querySelector('.to-desk').hidden = !done
+    if (confirmed !== state.papers.ticket) state.papers.book(confirmed)
     if (done) primary.textContent = 'undo dinner'
     else if (all) primary.textContent = 'confirm dinner'
     else if (masks.includes(everyone)) primary.textContent = 'find all six'
@@ -115,8 +118,15 @@ function dinner(root) {
   primary.onclick = advance
   edit.onclick = toggle
   root.querySelector('.reset').onclick = reset
-  draw()
   return {
+    resume() {
+      confirmed = state.papers.ticket
+      if (confirmed >= 0) {
+        masks[confirmed] |= 1
+        at = confirmed
+      }
+      draw()
+    },
     key(k) {
       const x = at % 5,
         y = Math.floor(at / 5)

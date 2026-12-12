@@ -12,11 +12,13 @@
   <link rel="stylesheet" href="web/home.css">
   <link rel="stylesheet" href="web/exhibits.css">
   <link rel="stylesheet" href="web/brew.css">
+  <link rel="stylesheet" href="web/papers.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
   <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
   <script defer src="web/recipe.js"></script>
+  <script defer src="web/pocket.js"></script>
   <script defer src="web/brew-art.js"></script>
   <script defer src="web/brew.js"></script>
   <script defer src="web/commands.js"></script>
@@ -170,6 +172,19 @@
 
     </div>
   </section>
+  <section id="under" class="page" data-label="under the cup" data-aliases="mess|ticket|receipt|where is my dinner ticket|papers|under the cup|cup|where did i put it">
+
+    <div class="prose">
+      <h2 tabindex="-1">under the cup</h2>
+
+      <p>confirm a time in when2eat and you get a dinner slip. make coffee and the receipt goes on top.</p>
+      <p>a recipe makes a new cup. the cup code carries the one you’re drinking, down to the last sip. if there’s a dinner slip under it, that comes too.</p>
+      <nav aria-label="Keep reading"><ol class="menu">
+<li><a href="#when2eat"><small aria-hidden="true">01</small><b>when2eat</b></a></li>
+<li><a href="#coffee"><small aria-hidden="true">02</small><b>make coffee</b></a></li>
+</ol></nav>
+    </div>
+  </section>
   <section id="about" class="page" data-label="a little about me" data-aliases="who|who is andy|who are you|tell me about yourself|tell me about you|bio|hci|interests|flushing|queens|uchicago|photography|hi|hello|hey|yo">
     <div class="object enhanced" aria-hidden="true"></div>
     <div class="prose">
@@ -283,7 +298,7 @@
     </div>
     <form autocomplete="off">
       <label for="line">andy@home <span class="cwd">~/</span> $</label>
-      <input id="line" aria-label="Portfolio command" placeholder="help, ls projects, cat about.md" autocapitalize="off" spellcheck="false" maxlength="260">
+      <input id="line" aria-label="Portfolio command" placeholder="help, ls projects, cat about.md" autocapitalize="off" spellcheck="false" maxlength="384">
       <button aria-label="Run command">↵</button>
     </form>
   </section>

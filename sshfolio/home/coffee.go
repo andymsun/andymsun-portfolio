@@ -28,7 +28,8 @@ type brewer struct {
 	result                                       extraction
 	last                                         recipe
 	served                                       time.Time
-	wait, sips                                   int
+	wait                                         int
+	sips                                         []int64
 	note                                         string
 }
 
@@ -44,18 +45,21 @@ func (b *brewer) reset() {
 
 func (b *brewer) full() bool         { return b.ground >= float64(b.r.dose) }
 func (b *brewer) target() int        { return 16 * b.r.dose }
-func (b *brewer) remaining() float64 { return max(0, b.result.Cup-12*float64(b.sips)) }
-func (b *brewer) seconds() float64   { return float64(b.wait) + time.Since(b.served).Seconds() }
+func (b *brewer) remaining() float64 { return max(0, b.result.Cup-12*float64(len(b.sips))) }
+func (b *brewer) seconds() float64   { return float64(b.wait) + max(0, time.Since(b.served).Seconds()) }
 
 func (b *brewer) temperature() float64 {
 	if b.served.IsZero() {
 		return 0
 	}
-	return 22 + (b.result.Temperature-22)*math.Exp(-b.seconds()/(610*math.Pow(b.result.Cup/250, .65)))
+	return b.temperatureAt(b.seconds())
 }
 
-func (b *brewer) warmth() string {
-	t := b.temperature()
+func (b *brewer) temperatureAt(seconds float64) float64 {
+	return 22 + (b.result.Temperature-22)*math.Exp(-seconds/(610*math.Pow(b.result.Cup/250, .65)))
+}
+
+func warmth(t float64) string {
 	switch {
 	case t >= 65:
 		return "hot"
@@ -68,7 +72,7 @@ func (b *brewer) warmth() string {
 	}
 }
 
-func (b *brewer) tasteNote() string {
+func (b *brewer) tasteNote(at float64) string {
 	verdict := b.result.verdict()
 	notes := map[string]string{
 		"sharp": "lemon pith. i’d like a little more sweetness.",
@@ -77,7 +81,7 @@ func (b *brewer) tasteNote() string {
 		"heavy": "almost syrupy. i’d add a splash of water.",
 		"sweet": []string{"peach and honey.", "orange and brown sugar.", "cocoa and toasted nuts."}[b.r.roast-1],
 	}
-	switch b.warmth() {
+	switch warmth(at) {
 	case "hot":
 		return "mostly heat right now. try it two minutes later."
 	case "cool":
@@ -209,9 +213,16 @@ func (b *brewer) act() {
 		r.water = min(stop, r.water+r.rate)
 	case taste:
 		if b.remaining() > 0 {
-			b.note = fmt.Sprintf("last sip, %.0f°c · %s", b.temperature(), b.tasteNote())
-			b.sips++
+			b.sips = append(b.sips, int64(b.seconds()))
+			b.describeSip()
 		}
+	}
+}
+
+func (b *brewer) describeSip() {
+	if n := len(b.sips); n > 0 {
+		t := b.temperatureAt(float64(b.sips[n-1]))
+		b.note = fmt.Sprintf("last sip, %.0f°c · %s", t, b.tasteNote(t))
 	}
 }
 

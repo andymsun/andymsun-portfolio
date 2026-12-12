@@ -181,19 +181,25 @@ func (b *brewer) controls(c *palette, w, h int) []string {
 		add(c.green, "↵ skip the wait")
 		tip = fmt.Sprintf("about %.0f g left to drain. the grounds hold on to %.1f g.", pending, 1.85*float64(r.dose))
 	case taste:
-		add(c.ink, fmt.Sprintf("%.1f°c · %s · %s", b.temperature(), b.warmth(), brewTime(b.seconds())))
+		age := brewTime(b.seconds())
+		if b.seconds() >= 86400 {
+			age = "yesterday or earlier"
+		} else if b.seconds() >= 3600 {
+			age = fmt.Sprintf("%d h on the desk", int(b.seconds())/3600)
+		}
+		add(c.ink, fmt.Sprintf("%.1f°c · %s · %s", b.temperature(), warmth(b.temperature()), age))
 		if h >= 9 {
 			lines = append(lines, meter(c, b.temperature()/100, w))
 		}
+		add(c.muted, fmt.Sprintf("%.1f g left · %d sips", b.remaining(), len(b.sips)))
 		if b.remaining() > 0 {
 			action := "space sip"
 			if b.temperature() > 23 {
 				action += " · w wait 2 min"
 			}
 			add(c.green, action)
-			add(c.muted, fmt.Sprintf("%.1f g left", b.remaining()))
 		}
-		add(c.green, "↵ receipt")
+		add(c.green, "↵ receipt · c carry this cup")
 		tip = b.note
 		if tip == "" {
 			tip = "give it a taste. then let it cool and see what changes."
@@ -213,15 +219,15 @@ func (b *brewer) controls(c *palette, w, h int) []string {
 
 func (b *brewer) view(c *palette, w, h int) view {
 	if b.stage == receipt {
-		hint := "↵ repeat   t adjust recipe   r reset   esc back"
-		if w < 47 {
-			hint = "↵ repeat  t tweak  esc"
+		hint := "↵ repeat   c carry this cup   t adjust recipe   r reset   esc back"
+		if w < 66 {
+			hint = "↵ repeat  c carry  t tweak  esc"
 		}
 		lines := b.ticket(c, w, h)
 		if len(lines) > h {
 			hint = "↑↓ scroll  ↵ repeat  t adjust recipe  esc"
 			if w < 42 {
-				hint = "↑↓  ↵ repeat  t tweak  esc"
+				hint = "↑↓  ↵ repeat  c carry  esc"
 			}
 		}
 		return view{lines: lines, footer: hint}
