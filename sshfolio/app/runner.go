@@ -7,17 +7,18 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
+
+	"sshfolio/home"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
 	"github.com/charmbracelet/ssh"
 	"github.com/charmbracelet/wish"
-	"github.com/charmbracelet/wish/activeterm"
 	"github.com/charmbracelet/wish/bubbletea"
-	"github.com/charmbracelet/wish/logging"
 	gossh "golang.org/x/crypto/ssh"
 )
 
@@ -44,6 +45,26 @@ func sshHandler(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 	}
 	m := NewModel(r, pty.Window.Width, pty.Window.Height, sess)
 	return m, programOptions
+}
+
+func readingMode(next ssh.Handler) ssh.Handler {
+	return func(s ssh.Session) {
+		pty, _, interactive := s.Pty()
+		if interactive && pty.Term != "dumb" && s.RawCommand() == "" {
+			next(s)
+			return
+		}
+		countVisit()
+		text, ok := home.Read(s.RawCommand())
+		text += "\n"
+		if interactive {
+			text = strings.ReplaceAll(text, "\n", "\r\n")
+		}
+		_, _ = fmt.Fprint(s, text)
+		if !ok {
+			_ = s.Exit(1)
+		}
+	}
 }
 
 // ownerKey is Andy's public key, read from .ssh/owner.pub if present.
@@ -74,8 +95,7 @@ func RunSSHTUI(host, port string) {
 		wish.WithKeyboardInteractiveAuth(func(ssh.Context, gossh.KeyboardInteractiveChallenge) bool { return true }),
 		wish.WithMiddleware(
 			bubbletea.Middleware(sshHandler),
-			activeterm.Middleware(),
-			logging.Middleware(),
+			readingMode,
 		),
 	)
 	if err != nil {

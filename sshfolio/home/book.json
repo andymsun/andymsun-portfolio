@@ -1,0 +1,180 @@
+[
+  {
+    "id": "home",
+    "title": "hey, i’m andy.",
+    "label": "back to my desk",
+    "aliases": ["desk", "room", "start", "clear"],
+    "body": [
+      "cs + applied math at uchicago",
+      "flushing, queens → chicago, il",
+      "i have a tendency to turn minor inconveniences into software."
+    ],
+    "items": ["projects", "coffee", "about", "why", "contact"]
+  },
+  {
+    "id": "projects",
+    "title": "things i’ve made",
+    "aliases": ["work", "ls", "built", "project", "portfolio", "what have you made", "what do you build"],
+    "body": [
+      "some of these have users. some of these have one user. maybe i am that one user."
+    ],
+    "items": ["when2eat", "samoa", "train", "courts", "lawvics", "shelf"]
+  },
+  {
+    "id": "when2eat",
+    "title": "when2eat",
+    "hint": "find a time for dinner",
+    "aliases": ["dinner", "when to eat", "when 2 eat", "scheduling", "food"],
+    "body": [
+      "my friend got an internship so obviously dinner’s on them. anyway now i have to get six people in the same place.",
+      "i wanted to see who we’d lose by moving dinner half an hour. a 5 on a heat map doesn’t tell you if the sixth person is the one paying."
+    ]
+  },
+  {
+    "id": "samoa",
+    "title": "SAMOA",
+    "hint": "settle a disagreement",
+    "aliases": ["merge", "span", "disagreement", "edits", "agents"],
+    "body": [
+      "two drafts of the same announcement. one fixes the day, one fixes the court. which draft do you keep?",
+      "open gym was friday on court 2. a moves it to saturday. b moves it to court 4. we can keep both changes, until b also says sunday. now we need a reason to pick a day."
+    ],
+    "items": ["research"]
+  },
+  {
+    "id": "train",
+    "title": "last local",
+    "hint": "compare two cuts",
+    "aliases": ["trains", "last local", "qwen studio", "puddle", "film"],
+    "body": [
+      "i made the train faster and now all i can look at is the puddle.",
+      "these are pixel sketches of two cuts from my work in qwen studio. stop on the same frame in each. in the second one the train gets there sooner, but the reflection holds your eye a little longer."
+    ]
+  },
+  {
+    "id": "courts",
+    "title": "open gym",
+    "label": "uchicago badminton",
+    "hint": "run the play board",
+    "aliases": ["badminton", "court", "queue", "rotation", "play board"],
+    "body": [
+      "i help run a badminton club with over a hundred members. if you’ve just walked in, you have one question. when do i get to play?",
+      "i work on the club site and the live play board. here’s the bit i care about. when a game ends, the next four people should know where to go without asking me."
+    ]
+  },
+  {
+    "id": "lawvics",
+    "title": "lawvics",
+    "hint": "audit a batch",
+    "aliases": ["law", "map", "states", "audit"],
+    "body": [
+      "one question, fifty states. i built this for a hackathon at uchicago. the fun part was watching the map fill in. the problem was what a filled-in state implied.",
+      "the app runs state-specific searches in batches. a second pass checks the shape of the answer, the citation format and possible repeals. a complete response can still be wrong."
+    ],
+    "links": [
+      {"text": "source on github", "url": "https://github.com/andymsun/lawvics"},
+      {"text": "open lawvics", "url": "https://lawvics.vercel.app"}
+    ]
+  },
+  {
+    "id": "shelf",
+    "title": "the other shelf",
+    "label": "more things i’ve made",
+    "hint": "including the one i quit",
+    "aliases": ["archive", "more projects", "rivendell", "psiren", "spore in space", "prosperity", "cupboard companion", "tapdance", "betelgeuse", "sprout", "sophisticated style", "spatial creator suite"],
+    "body": ["some of these got as far as the design doc. i’m keeping those here too."],
+    "entries": [
+      {"name": "rivendell", "detail": "a 3d globe with flights, satellites and ships. plot everything at once and the first thing you lose is the planet. i worked on what to draw at each zoom level."},
+      {"name": "pSiren", "detail": "a music workspace for taking a song apart and putting it back together with a different voice. i wanted to swap the instrument and keep the notes."},
+      {"name": "spore in space", "detail": "a biology final turned browser roguelite. you’re a moss spore trying to survive 283 days outside the space station."},
+      {"name": "IMC prosperity 4", "detail": "a local python backtester for a trading competition. replaying a round meant i could change one decision and see what else broke."},
+      {"name": "cupboard companion", "detail": "a pantry that starts with a photo. saving a recipe is easy. remembering that i just used the last egg is the part i wanted help with."},
+      {"name": "tapdance", "detail": "i have my own keyboard layout. then i needed a typing test for it. then i needed quite a few more typing tests."},
+      {"name": "sophisticated.style · paused", "detail": "a canvas that turns decisions about type, spacing and corners into a DESIGN.md you can take to another project."},
+      {"name": "spatial creator suite · design only", "detail": "a photo darkroom and an audio mixing stage for XREAL glasses. i got as far as designing how the same gestures could work in both."},
+      {"name": "betelgeuse · abandoned", "detail": "i tried building a browser with a native interface in rust. turns out the quarter ends even if your browser doesn’t work yet."},
+      {"name": "sprout", "detail": "a high school team project. we wrote the business plan for a local tutoring service."}
+    ],
+    "items": ["why", "projects"]
+  },
+  {
+    "id": "coffee",
+    "title": "make coffee",
+    "aliases": ["brew", "pour over", "pourover", "caffeine", "grinder", "v60"],
+    "body": [
+      "i was going to put a coffee button here. then i started thinking about how long the grinder spins after you let go.",
+      "my starting point is 18 g of coffee and 288 g of water. wet the grounds with 54 g, wait 30 seconds, then pour the rest. i like taking a second sip once it’s cooled down."
+    ],
+    "links": [{"text": "pull an espresso in the original editor", "url": "editor.html#machine"}]
+  },
+  {
+    "id": "about",
+    "title": "a little about me",
+    "aliases": ["who", "who is andy", "who are you", "tell me about yourself", "tell me about you", "bio", "hci", "interests", "flushing", "queens", "uchicago", "photography", "hi", "hello", "hey", "yo"],
+    "body": [
+      "i’m andy sun. i grew up in flushing, queens, and now i study computer science and computational & applied mathematics at the university of chicago.",
+      "i play badminton and help run open gym. if i have to explain the play board to someone, i get to watch exactly where they got stuck. then i get to go home and change it.",
+      "that’s a pretty good description of why i like human-computer interaction.",
+      "i also take pictures, make questionable amounts of coffee, and occasionally spend three weeks automating something that takes me four minutes."
+    ],
+    "items": ["research", "resume", "contact"]
+  },
+  {
+    "id": "research",
+    "title": "what i’m researching",
+    "label": "my research",
+    "aliases": ["now", "what are you working on", "what do you do", "cuny", "mixture of agents", "paper", "models", "lab"],
+    "body": [
+      "say i ask three language models to fix a paragraph. they all send back a better paragraph. they also each quietly undo something the others got right.",
+      "at CUNY College of Staten Island i work on Span-Aware Mixture of Agents (SAMOA). a span is a stretch of text. instead of picking a whole draft, can we decide which stretches to keep?",
+      "i write the code, tests and experiments. one comparison i care about is what changes if we give the same drafts to a system that combines whole answers. did we keep more of the good edits? what did we lose?",
+      "you can try a tiny version with a badminton announcement. the hard part starts when both edits touch the same words."
+    ],
+    "items": ["samoa", "resume"]
+  },
+  {
+    "id": "why",
+    "title": "why ssh?",
+    "aliases": ["ssh", "why ssh", "why a terminal", "why terminal", "sshfolio", "what is this", "how does this work", "source", "port 22"],
+    "body": [
+      "i thought it would be funny if you could ssh into my website.",
+      "then i realized i had to figure out where to ssh into my actual server.",
+      "the part i ended up liking was 80 columns. on the web i can put a whole desk next to a menu. shrink the terminal far enough and i have to decide what goes first. the lamp goes before the email address.",
+      "the connection opens a little Go program. each visitor gets their own room. you can run the commands here without getting a shell on my computer."
+    ],
+    "links": [{"text": "read the source", "url": "https://github.com/andymsun/andymsun-portfolio"}],
+    "items": ["projects", "home"]
+  },
+  {
+    "id": "resume",
+    "title": "Andy Sun",
+    "label": "résumé",
+    "aliases": ["résumé", "cv", "experience", "career", "internships", "jobs", "education", "skills", "git log", "tiptop", "kinded", "lawbandit", "carelumi", "scale"],
+    "body": ["Computer science and computational & applied mathematics · University of Chicago · B.S. expected June 2028"],
+    "entries": [
+      {"name": "CUNY College of Staten Island", "role": "Undergraduate researcher", "date": "2026", "detail": "Developed code, tests and comparative experiments for Span-Aware Mixture of Agents. Studied how to combine edits from multiple language model outputs."},
+      {"name": "TipTop Technologies", "role": "Software engineering intern", "date": "Summer 2026", "detail": "Built a Swift Capacitor plugin for iOS Live Activities and the Dynamic Island. Fixed a navigation crash by moving session state out of the view."},
+      {"name": "KindEd", "role": "Software engineering intern", "date": "2026", "detail": "Built real-time collaboration with Django Channels, WebSockets and Redis. Implemented role-based access and invitation flows for school portals."},
+      {"name": "LawBandit", "role": "Software engineering intern", "date": "Spring 2026", "detail": "Built a library of more than 25 reusable interface components for a legal technology guide."},
+      {"name": "CareLumi", "role": "Software engineering intern", "date": "Fall 2025", "detail": "Fine-tuned language models for clinical documentation and built infrastructure for pilot deployments on AWS."},
+      {"name": "Scale AI", "role": "Prompt engineer · contract", "date": "2025", "detail": "Evaluated model behavior, documented failure cases and trained contributors across four teams."},
+      {"name": "UChicago Badminton Club", "role": "Logistics officer", "date": "2025–26", "detail": "Managed registration, equipment and tournament logistics for a club of over 100 members. Worked on the club website and live court board."},
+      {"name": "Selected projects", "detail": "andy@home · A portfolio for the browser and SSH, built with JavaScript and Go. Lawvics · A state-by-state search and citation review interface, finalist at the UChicago Vibe Coding Hackathon."},
+      {"name": "Tools", "detail": "Python, TypeScript, Go, Swift, C, R, React, Django, PostgreSQL, Redis, Docker, AWS"}
+    ]
+  },
+  {
+    "id": "contact",
+    "title": "get in touch",
+    "aliases": ["email", "mail", "hire", "hiring", "reach", "recruit", "github", "linkedin", "hello andy"],
+    "body": [
+      "email is easiest. if you’re writing about a project, tell me what you tried. if you found a bug, i’d love to know what you thought was going to happen."
+    ],
+    "links": [
+      {"text": "andy@andymsun.com", "url": "mailto:andy@andymsun.com"},
+      {"text": "github.com/andymsun", "url": "https://github.com/andymsun"},
+      {"text": "linkedin.com/in/andymsun", "url": "https://www.linkedin.com/in/andymsun/"}
+    ],
+    "items": ["resume"]
+  }
+]
