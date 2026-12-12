@@ -22,7 +22,7 @@ func pathOf(id string) string {
 	if id == "home" {
 		return "README.md"
 	}
-	if slices.Contains(pages["projects"].Items, id) {
+	if id == "tapdance" || slices.Contains(pages["projects"].Items, id) {
 		return "projects/" + id + ".md"
 	}
 	return id + ".md"

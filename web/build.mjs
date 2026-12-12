@@ -25,6 +25,10 @@ function section(p) {
   const attrs = `id="${p.id}" class="page" data-label="${escape(label(p))}" data-aliases="${escape(p.aliases.join('|'))}"`
   const head = escape(p.title)
   const text = p.body.map((str) => `<p>${escape(str)}</p>`)
+  if (p.id === 'projects') {
+    const split = p.body[0].lastIndexOf('. ') + 2
+    text[0] = `<p>${escape(p.body[0].slice(0, split))}<a href="#tapdance" id="one-user">${escape(p.body[0].slice(split))}</a><span id="used" hidden> ok. you used it too.</span></p>`
+  }
   if (p.id === 'home')
     return `<section ${attrs}>
     <div class="scene enhanced">
@@ -51,7 +55,7 @@ function section(p) {
     extra += p.entries
       .map(
         ({ name, detail, role, date }) => `
-    <div class="entry"><h3>${escape(name)}${date ? `<small>${date}</small>` : ''}</h3>
+    <div class="entry"><h3>${name === 'tapdance' ? '<a href="#tapdance">tapdance</a>' : escape(name)}${date ? `<small>${date}</small>` : ''}</h3>
       <p>${role ? `<strong>${escape(role)}.</strong> ` : ''}${escape(detail)}</p>
     </div>`,
       )
@@ -91,6 +95,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="web/papers.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
+  <script defer src="web/tapdance.js"></script>
   <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
   <script defer src="web/recipe.js"></script>

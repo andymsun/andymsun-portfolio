@@ -184,7 +184,7 @@ exhibits.coffee = function coffee(root, state) {
       if (p === 'receipt') receipt()
       if (b.cup || p === 'grind') state.papers.save()
       $('.last').hidden = !lastRecipe
-      $('[role=status]').textContent = titles[idx]
+      $('.visually-hidden[role=status]').textContent = titles[idx]
     }
     knobs()
     let label = '',
@@ -392,7 +392,7 @@ exhibits.coffee = function coffee(root, state) {
     try {
       await navigator.clipboard.writeText(code.textContent)
       $('.copy-recipe').textContent = 'copied!'
-      $('[role=status]').textContent = 'recipe copied'
+      $('.visually-hidden[role=status]').textContent = 'recipe copied'
     } catch {
       const range = new Range()
       range.selectNodeContents(code)

@@ -23,6 +23,7 @@ type position struct {
 }
 
 type Model struct {
+	typing   *typing
 	papers   *pile
 	artFlags int
 	cupCode  bool
@@ -53,7 +54,7 @@ func New(profile termenv.Profile, w, h int) *Model {
 	input.KeyMap.Paste.SetEnabled(false) // never read the server clipboard
 	input.Focus()
 	papers := &pile{brew: newBrewer(), dinner: newDinner()}
-	m := &Model{papers: papers, exhibits: exhibits(papers), colors: newPalette(profile), input: input}
+	m := &Model{typing: newTyping(), papers: papers, exhibits: exhibits(papers), colors: newPalette(profile), input: input}
 	m.id = "home"
 	m.Resize(w, h)
 	return m
@@ -271,7 +272,7 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 			return r
 		}, string(key.Runes))
 		key.Runes = []rune(clean)
-		if key.Paste && !m.searching && m.id != "terminal" {
+		if key.Paste && !m.searching && m.id != "terminal" && m.id != "tapdance" {
 			m.begin("")
 		}
 	}
@@ -280,6 +281,17 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	}
 	if m.id == "terminal" {
 		return m.shellKey(key)
+	}
+	if m.id == "tapdance" {
+		if key.Type == tea.KeyCtrlK {
+			m.begin("")
+			return nil
+		}
+		m.typing.input(key)
+		return nil
+	}
+	if m.id == "projects" && key.String() == "t" {
+		return m.open("tapdance")
 	}
 	// A terminal can deliver several keystrokes in one read. Never unpack
 	// bracketed paste or a command such as /projects into shortcuts.

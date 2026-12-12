@@ -251,7 +251,9 @@
     toolbar()
     if (id !== 'home') animate()
     const target = returning && history.state?.focus && document.getElementById(history.state.focus)
+    if (id === 'projects') $('#used').hidden = !state.typed
     if (id === 'terminal') terminal.focus()
+    else if (id === 'tapdance') $('#practice').focus({ preventScroll: true })
     else if (!initial) (target || heading).focus({ preventScroll: true })
     window.scrollTo(0, returning ? history.state?.y || 0 : 0)
   }
@@ -348,7 +350,12 @@
       return
     }
     if (e.target.matches('input,textarea,select,[contenteditable]')) return
-    if (k === 'm' && state.page === 'home' && state.papers.objects) {
+    if (k === 't' && state.page === 'projects') {
+      e.preventDefault()
+      go('tapdance')
+      return
+    }
+    if (k === 'm' && ['home', 'coffee', 'when2eat'].includes(state.page) && state.papers.objects) {
       e.preventDefault()
       go('under')
       return

@@ -81,7 +81,7 @@
     "title": "the other shelf",
     "label": "more things i’ve made",
     "hint": "including the one i quit",
-    "aliases": ["archive", "more projects", "rivendell", "psiren", "spore in space", "prosperity", "cupboard companion", "tapdance", "betelgeuse", "sprout", "sophisticated style", "spatial creator suite"],
+    "aliases": ["archive", "more projects", "rivendell", "psiren", "spore in space", "prosperity", "cupboard companion", "betelgeuse", "sprout", "sophisticated style", "spatial creator suite"],
     "body": ["some of these got as far as the design doc. i’m keeping those here too."],
     "entries": [
       {"name": "rivendell", "detail": "8,000 satellites, 6,000 flights and 500 ships. i can put all of them on a globe. now try finding one plane. i worked on what the map should draw as you zoom in."},
@@ -106,6 +106,17 @@
       "i set this up for 18 g of coffee and 288 g of water. start with 54 g, wait 30 seconds, then pour the rest. if you’re curious what the wait does, skip it and compare the receipts."
     ],
     "links": [{"text": "pull an espresso in the original editor", "url": "editor.html#machine"}]
+  },
+  {
+    "id": "tapdance",
+    "title": "tapdance",
+    "label": "type the line",
+    "aliases": ["typing", "keyboard", "one user", "typing test", "layout"],
+    "body": [
+      "i made a typing test for my keyboard layout. here, you can have the line that got you here.",
+      "i’m more interested in which word i had to go back and fix than how fast i typed the rest. this little version makes the next round out of just those words."
+    ],
+    "items": ["projects"]
   },
   {
     "id": "under",

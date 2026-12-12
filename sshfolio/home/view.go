@@ -26,6 +26,8 @@ func wrap(s string, w int) []string {
 // Keep the prompt and the exit key visible even when there's no room for art.
 func (m *Model) space() (int, int) {
 	switch {
+	case !m.searching && (m.id == "home" || m.id == "projects") && m.height <= len(pages[m.id].Items)+1:
+		return 0, max(1, m.height-1)
 	case m.height >= 11:
 		return 2, m.height - 4
 	case m.height >= 6:
@@ -84,13 +86,20 @@ func (m *Model) welcome(w, h int) view {
 		left = m.art
 		w -= width + 3
 	}
-	right := []string{c.ink + p.Title + c.accent + " ▌"}
+	var right []string
+	if h > len(p.Items) {
+		right = append(right, c.ink+p.Title+c.accent+" ▌")
+	}
 	if h >= len(p.Items)+4 {
 		if h >= 15 {
 			right = append(right, "")
 		}
-		for _, s := range p.Body[:2] {
-			right = append(right, c.muted+s)
+		if w < 30 {
+			right = append(right, c.muted+"uchicago · cs + math", c.muted+"queens → chicago")
+		} else {
+			for _, s := range p.Body[:2] {
+				right = append(right, c.muted+s)
+			}
 		}
 	}
 	if h >= 13 && w >= 26 {
@@ -209,6 +218,13 @@ func (m *Model) page(w, h int) view {
 			}
 			add(c.ink, s)
 		}
+		if p.ID == "projects" {
+			if m.typing.completed {
+				add(c.green, "ok. you used it too.")
+			} else {
+				add(c.green, "t  type the last line")
+			}
+		}
 		if p.ID == "research" {
 			lines = append(lines, "")
 			add(c.green, "e  try to write a wrong answer that scores 2/2")
@@ -233,7 +249,13 @@ func (m *Model) page(w, h int) view {
 			}
 		}
 	}
-	if len(p.Items) > 0 && h > 9 {
+	if p.ID == "projects" && len(lines)+len(p.Items) > h {
+		lines = nil
+		if h > len(p.Items) {
+			lines = append(lines, c.accent+p.Title)
+		}
+	}
+	if len(p.Items) > 0 && h > 9 && (p.ID != "projects" || len(lines)+len(p.Items) < h) {
 		lines = append(lines, "")
 	}
 	cur := len(lines) + m.selected
@@ -315,6 +337,9 @@ func (m *Model) body(h int) view {
 	if m.id == "home" {
 		return m.welcome(w, h)
 	}
+	if m.id == "tapdance" {
+		return m.typing.view(m.colors, min(72, w), h)
+	}
 	if m.id == "terminal" {
 		return m.terminalView(min(72, w))
 	}
@@ -350,6 +375,9 @@ func (m *Model) heading(w int) string {
 		name += "  /  " + pages[m.id].Label
 	}
 	right := ""
+	if m.id == "home" && w >= 29 {
+		right = "/cv  /contact"
+	}
 	if w >= 50 {
 		right = "chicago " + strings.ToLower(time.Now().In(chicago).Format("3:04 pm"))
 		if w >= 65 {
@@ -389,7 +417,7 @@ func (m *Model) View() string {
 	if m.searching {
 		offset = 0
 	}
-	if m.id == "home" && !m.searching {
+	if (m.id == "home" || m.id == "projects") && !m.searching {
 		offset = max(v.cursor-h+1, min(offset, v.cursor))
 	}
 	bodyWidth := w
@@ -418,7 +446,22 @@ func (m *Model) View() string {
 			if m.id == "terminal" && len(v.lines) > h && ansi.StringWidth(hint)+11 <= w {
 				hint = fit(hint, w-11) + c.muted + "pgup / pgdn"
 			}
-		} else if len(v.lines) > h && !m.searching && m.id != "home" {
+		} else if m.id == "home" && !m.searching {
+			switch {
+			case w < 20:
+				hint = "↵  /  ^D quit"
+			case len(v.lines) > h:
+				hint = fmt.Sprintf("%d/%d  ↑↓  ↵  ^D quit", m.selected+1, len(pages["home"].Items))
+			case w < 30:
+				hint = "↑↓  ↵  /  ^D quit"
+			case w < 40:
+				hint = "↑↓ move  ↵  /  ^D quit"
+			case w < 63:
+				hint = "↑↓ move  ↵ open  / index  ctrl+d quit"
+			default:
+				hint = "↑↓ move   ↵ open   / index   : terminal   ? help   ctrl+d quit"
+			}
+		} else if len(v.lines) > h && !m.searching {
 			if w < 40 {
 				hint = fmt.Sprintf("%d/%d  ↑↓  esc", offset+h, len(v.lines))
 			} else {
@@ -440,9 +483,6 @@ func (m *Model) View() string {
 			hint = "/ quick index   ? help   esc back"
 			if len(pages[m.id].Items) > 0 {
 				hint = "↑↓ move   ↵ open   " + hint
-			}
-			if m.id == "home" {
-				hint = "↑↓ move   ↵ open   / index   : terminal   ? help   ctrl+d quit"
 			}
 		}
 		lines[m.height-1] = c.muted + hint

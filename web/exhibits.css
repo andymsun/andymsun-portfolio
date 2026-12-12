@@ -169,3 +169,16 @@
   .inspection p { min-height: 3.1em; }
   #lawvics .audit { margin-block: 1.2em; }
 }
+
+#one-user, #shelf .entry h3 a { display:inline-block; min-height: 28px; }
+#used { color: var(--green); display: block; }
+#one-user { color: var(--ink); text-decoration-style: dashed; text-decoration-color: var(--accent); }
+#one-user:hover { color: var(--accent); }
+#tapdance .prose { max-width: 710px; }
+.type-line { font-size: clamp(1.05rem, 3.7vw, 2.3rem); margin: 1.1em 0 .8em; overflow-wrap: anywhere; }
+.type-line span { padding: .05em 0; color: var(--muted); }
+.type-line .hit { color: var(--green); }
+.type-line .miss { color: var(--accent); text-decoration: underline; text-underline-offset: .23em; }
+.type-line .caret { background: var(--accent); color: var(--bg); }
+#practice { display: block; border: 1px solid var(--dim); padding: .7em; width: 100%; background: var(--panel); min-height:44px; font-size: 1rem; }
+.off-key { min-height: 3.1em; color: var(--green); margin: 1em 0; }

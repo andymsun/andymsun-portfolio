@@ -11,6 +11,7 @@ function roomShell({ pages, go, previous, match }) {
   links.forEach((a) => a.removeAttribute('id'))
   intro.querySelector('nav').append(menu)
   const projects = [...pages.get('projects').querySelectorAll('.menu a')].map((a) => a.hash.slice(1))
+  projects.push('tapdance')
   const name = (id) => (id === 'home' ? 'README.md' : id + '.md')
   const docs = [...pages.values()]
     .filter((p) => p !== root)
@@ -19,6 +20,7 @@ function roomShell({ pages, go, previous, match }) {
       const lines = [...page.querySelectorAll('h1,h2,h3,p,.links a,.byline a,code,.menu a')].map((n) => {
         if (n.closest('.menu')) return n.hash.slice(1) + '   ' + n.querySelector('b').textContent
         return [...n.childNodes]
+          .filter((part) => !part.hidden)
           .map((part) => part.textContent.trim())
           .filter(Boolean)
           .join(' ')
@@ -165,7 +167,7 @@ function roomShell({ pages, go, previous, match }) {
       }
       case 'check':
         say(checkDraft(path))
-        say('these checks look for two phrases. ',link('research','what did they miss?'))
+        say('these checks look for two phrases. ', link('research', 'what did they miss?'))
         break
       case 'history':
         history.forEach((s, i) => say(i + 1 + '  ' + s))
