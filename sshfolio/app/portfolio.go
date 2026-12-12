@@ -35,6 +35,8 @@ func (p *portfolio) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		p.session.Cols, p.session.Rows = msg.Width, msg.Height
 		p.desk.Resize(msg.Width, msg.Height)
+	case home.Frame:
+		return p, p.desk.Step(msg)
 	case home.Classic:
 		m := NewModel(p.renderer, p.session.Cols, p.session.Rows, p.session)
 		m.booting = false
@@ -46,7 +48,10 @@ func (p *portfolio) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return p, tea.Batch(m.Init(), tea.EnableMouseCellMotion)
 	case tea.KeyMsg:
 		if p.classic == nil {
-			return p, p.desk.Key(msg)
+			if cmd := p.desk.Key(msg); cmd != nil {
+				return p, cmd
+			}
+			return p, p.desk.Schedule()
 		}
 		if msg.Type == tea.KeyEnter && strings.TrimSpace(p.classic.in.Value()) == "/home" {
 			p.classic = nil

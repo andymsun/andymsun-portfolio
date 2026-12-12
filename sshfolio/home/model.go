@@ -30,6 +30,7 @@ type Model struct {
 	art            []string
 	input          textinput.Model
 	searching      bool
+	pending        bool
 	matches        []string
 	choice, recent int
 	history        []string
@@ -66,6 +67,8 @@ func (m *Model) open(id string) tea.Cmd {
 		m.back()
 		return nil
 	case "classic", "feedback", "inbox":
+		m.stack = nil
+		m.position = position{id: "home"}
 		return func() tea.Msg { return Classic(id) }
 	case "home":
 		m.stack = nil

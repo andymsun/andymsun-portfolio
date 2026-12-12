@@ -37,6 +37,7 @@ type exhibit interface {
 
 func exhibits() map[string]exhibit {
 	return map[string]exhibit{
+		"train":    &train{t: cue, cut: "a", divider: 50},
 		"when2eat": newDinner(),
 		"samoa":    &drafts{},
 	}

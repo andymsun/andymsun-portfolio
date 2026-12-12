@@ -71,3 +71,27 @@
 @media (forced-colors: active) {
   [aria-selected="true"] button, .actions button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+.film { position: relative; margin: 1.3em 0 .6em; }
+.film .split-mark { pointer-events: none; position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--ink); box-shadow: -1px 0 var(--bg); }
+.split-mark::before, .split-mark::after { position: absolute; top: .65em; background: var(--bg); color: var(--ink); padding: 0 .4em; font-size: .82em; }
+.split-mark::before { content: 'a'; right: .45em; }
+.split-mark::after { content: 'b'; left: .35em; }
+.film-time, .compare { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+.film-time output { font-variant-numeric: tabular-nums; color: var(--green); font-size: .88em; }
+.stage input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 44px; margin: 0; cursor: ew-resize; }
+.film-actions { margin-top: .65em; }
+#play { min-width: 6.1em; }
+#cue { margin-left: auto; }
+.compare { color: var(--muted); margin: 1em 0; }
+@media (max-width: 52rem) {
+  #cue { margin-left: 0; }
+  .film-actions { gap: .5em; font-size: .92em; }
+}
+.film:has(.split-mark:not([hidden])) canvas { cursor: ew-resize; touch-action: pan-y; }
+@media (min-width: 53rem) {
+  main:has(#train:not([hidden])) { padding-block: 1em; }
+  #train .stage { position: relative; }
+  #train .compare { margin: .4em 0 0; }
+  #train .footnote { margin-top: .85em; }
+}
