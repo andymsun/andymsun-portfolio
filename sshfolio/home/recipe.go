@@ -31,13 +31,11 @@ var codePrefix = regexp.MustCompile(`(?i)^(?:/?(?:brew|coffee)\s+)?v[0-9]+-`)
 
 func parseRecipe(text string) (recipe, bool) {
 	fields := strings.Fields(strings.ToLower(text))
-	if len(fields) == 2 && (fields[0] == "brew" || fields[0] == "/brew" || fields[0] == "coffee" || fields[0] == "/coffee") {
+	if len(fields) > 1 && (fields[0] == "brew" || fields[0] == "/brew" || fields[0] == "coffee" || fields[0] == "/coffee") {
 		fields = fields[1:]
 	}
-	if len(fields) != 1 {
-		return recipe{}, false
-	}
-	tokens := strings.Split(fields[0], "-")
+	// Copying a receipt from a narrow terminal includes line breaks and padding.
+	tokens := strings.Split(strings.Join(fields, ""), "-")
 	if len(tokens) < 9 || len(tokens) > 13 || tokens[0] != "v1" {
 		return recipe{}, false
 	}

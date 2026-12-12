@@ -39,7 +39,8 @@ const pocket = (() => {
     if (times.some((t, i) => t < times[i - 1] || t > Math.max(0, age))) return null
     return { recipe, start, slot: dinner - 1, times }
   }
-  return { pack, unpack, validSlot }
+  const sipCount = (n) => n + (n === 1 ? ' sip' : ' sips')
+  return { pack, unpack, validSlot, sipCount }
 })()
 
 // A single local stack. No account, visitor identifier, or server storage.
@@ -54,6 +55,9 @@ function deskPapers(state) {
   function apply(snapshot) {
     if (snapshot.slot >= 0) ticket = snapshot.slot
     brew.restore(snapshot)
+  }
+  function remember() {
+    undo = { ticket, cup: brew.cup ? pocket.pack(brew, ticket) : '' }
   }
   function restore() {
     try {
@@ -127,11 +131,12 @@ function deskPapers(state) {
       save()
     },
     importCup(snapshot) {
+      if (ticket >= 0 || brew.cup) remember()
       apply(snapshot)
       save()
     },
     clear() {
-      undo = { ticket, cup: brew.cup ? pocket.pack(brew, ticket) : '' }
+      remember()
       ticket = -1
       brew.reset()
       save()
@@ -141,6 +146,7 @@ function deskPapers(state) {
       ticket = undo.ticket
       const snapshot = undo.cup && pocket.unpack(undo.cup)
       if (snapshot) apply(snapshot)
+      else brew.reset()
       undo = null
       save()
     },
@@ -170,6 +176,8 @@ exhibits.under = function papers(root, state) {
   const title = root.parentElement.querySelector('h2')
   const intro = root.parentElement.querySelector(':scope > p')
   let lifted = false,
+    lastCup,
+    lastTicket,
     timer
   root.innerHTML = `
     <div class="blotter">
@@ -189,11 +197,15 @@ exhibits.under = function papers(root, state) {
         <div class="actions"><button class="lift primary"></button><a href="#when2eat">dinner grid</a><a href="#coffee">make coffee</a></div>
         <button class="carry">carry this cup</button>
         <p class="pocket-code" role="status"></p>
-        <div class="footnote"><span class="saved"></span><button class="clear reset"></button></div>
+        <div class="footnote"><span class="saved"></span>
+          <button class="previous reset">restore previous desk</button>
+          <button class="clear reset"></button>
+        </div>
       </div>
     </div>`
   const stack = $('.papers'),
     lift = $('.lift'),
+    previous = $('.previous'),
     clear = $('.clear'),
     carry = $('.carry')
   const ticket = $('.invitation'),
@@ -201,10 +213,12 @@ exhibits.under = function papers(root, state) {
   function updateTemperature() {
     if (!b.cup) return
     $('.balance').textContent = b.remaining.toFixed(1) + ' g · ' + Math.round(b.temperature) + '°c'
-    $('.stamp').textContent =
-      b.cup.sips.length + ' ' + (b.cup.sips.length === 1 ? 'sip' : 'sips') + ' / ' + b.warmth
+    $('.stamp').textContent = pocket.sipCount(b.cup.sips.length) + ' / ' + b.warmth
   }
   function paint() {
+    if (lastCup !== b.cup || lastTicket !== d.ticket) lifted = false
+    lastCup = b.cup
+    lastTicket = d.ticket
     const logged = d.ticket >= 0,
       cupped = !!b.cup,
       both = logged && cupped
@@ -259,6 +273,7 @@ exhibits.under = function papers(root, state) {
     $('.saved').textContent = d.objects ? (d.local ? 'saved in this browser' : 'this tab only') : ''
     clear.hidden = !d.objects && !d.canUndo
     clear.textContent = d.objects ? 'clear desk' : 'undo'
+    previous.hidden = !d.objects || !d.canUndo
     $('.pocket-code').textContent = ''
     carry.textContent = 'carry this cup'
   }
@@ -283,9 +298,18 @@ exhibits.under = function papers(root, state) {
     receipt.style.translate = ''
   }
   stack.onclick = lift.onclick = flip
+  function restoreDesk() {
+    d.undo()
+    lifted = false
+    paint()
+    const target = b.cup ? '#coffee' : '#when2eat'
+    const focus = lift.hidden ? $('.actions a[href="' + target + '"]') : lift
+    focus.focus({ preventScroll: true })
+  }
+  previous.onclick = restoreDesk
   clear.onclick = () => {
-    if (d.objects) d.clear()
-    else d.undo()
+    if (!d.objects) return restoreDesk()
+    d.clear()
     lifted = false
     paint()
   }
@@ -300,6 +324,10 @@ exhibits.under = function papers(root, state) {
       clearInterval(timer)
     },
     key(k) {
+      if (k === 'u' && d.canUndo) {
+        restoreDesk()
+        return true
+      }
       if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowLeft') {
         flip()
         return true

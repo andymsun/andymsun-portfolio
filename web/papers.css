@@ -43,6 +43,8 @@
 .pocket-code { user-select: all; word-break: break-word; }
 .pocket-code:empty { margin: 0; }
 .slip-text .footnote { gap: 0 1.2em; }
+.slip-text .saved:has(+ .previous:not([hidden])) { flex: 0 0 100%; }
+.slip-text .reset { min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) {
   .slip { transition: transform .32s cubic-bezier(.22,.66,.23,1); }
 }

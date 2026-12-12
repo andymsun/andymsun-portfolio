@@ -234,7 +234,7 @@ exhibits.coffee = function coffee(root, state) {
           formatTime(r.seconds + (r.water - r.bloom) / r.rate + 12 * r.rests.length) +
           ' · ' +
           r.rests.length +
-          ' rests'
+          (r.rests.length === 1 ? ' rest' : ' rests')
         if (!b.stop && !b.auto) label = 'pour'
         primary = b.auto ? 'pause pour' : r.water < r.dose * 12 ? 'fill to ' + b.target + ' g' : 'draw down'
         fill.hidden = b.auto || r.water < 12 * r.dose || r.water >= b.target
@@ -246,7 +246,8 @@ exhibits.coffee = function coffee(root, state) {
               ? 'you’re past the mark. let’s see what a little more water does.'
               : 'aim for ' + b.target + ' g including the bloom. one tap pours for one brew second.'
         actionMain = r.water < b.target
-        help = r.water === r.bloom ? '← → set flow' : 'w rests · four max'
+        if (r.water === r.bloom && !b.auto) help = '← → set flow'
+        else if (b.canRest) help = 'w rests · four max'
         break
       case 'draw': {
         const left = 1 - b.elapsed / b.result.drain
@@ -285,7 +286,7 @@ exhibits.coffee = function coffee(root, state) {
           : latest
             ? 'last sip, ' + latest.temp + '°c · ' + latest.note
             : 'give it a taste. then let it cool and see what changes.'
-        help = b.cup.sips.length + (b.cup.sips.length === 1 ? ' sip' : ' sips') + ' · w waits'
+        help = pocket.sipCount(b.cup.sips.length) + (rest ? ' · w waits' : '')
         break
       }
       case 'receipt':

@@ -14,6 +14,13 @@ func brewTime(seconds float64) string {
 	return fmt.Sprintf("%d:%02d", n/60, n%60)
 }
 
+func sipCount(n int) string {
+	if n == 1 {
+		return "1 sip"
+	}
+	return strconv.Itoa(n) + " sips"
+}
+
 func meter(c *palette, f float64, w int) string {
 	length := min(32, w)
 	filled := min(length, max(0, int(math.Round(f*float64(length)))))
@@ -191,7 +198,7 @@ func (b *brewer) controls(c *palette, w, h int) []string {
 		if h >= 9 {
 			lines = append(lines, meter(c, b.temperature()/100, w))
 		}
-		add(c.muted, fmt.Sprintf("%.1f g left · %d sips", b.remaining(), len(b.sips)))
+		add(c.muted, fmt.Sprintf("%.1f g left · %s", b.remaining(), sipCount(len(b.sips))))
 		if b.remaining() > 0 {
 			action := "space sip"
 			if b.temperature() > 23 {

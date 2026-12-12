@@ -315,7 +315,7 @@ func (m *Model) commands(w, h int) view {
 				title = fit(title, 14) + pages[id].Label
 			}
 			if m.cupCode {
-				title = fmt.Sprintf("pick up cup · %d sips", len(m.carried.sips))
+				title = "pick up cup · " + sipCount(len(m.carried.sips))
 				if m.carried.slot >= 0 {
 					title += " + dinner slip"
 				}

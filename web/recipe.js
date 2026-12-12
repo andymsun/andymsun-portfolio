@@ -24,6 +24,7 @@ const handBrew = (() => {
       .trim()
       .toLowerCase()
       .replace(/^\/?(?:coffee|brew)\s+/, '')
+      .replace(/\s+/g, '')
     if (!/^v1(?:-[0-9]{1,3}){8,12}$/.test(raw)) return null
     const [dose, grind, temp, roast, bloom, seconds, water, rate, ...rests] = raw
       .slice(3)

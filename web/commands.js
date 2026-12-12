@@ -75,8 +75,7 @@ function commandMenu({ pages, go, previous, state, carry, replay, suspend, resum
               score: 6,
               title:
                 'pick up cup · ' +
-                snapshot.times.length +
-                ' sips' +
+                pocket.sipCount(snapshot.times.length) +
                 (snapshot.slot >= 0 ? ' + dinner slip' : ''),
               run: () => carry(snapshot),
             },

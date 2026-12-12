@@ -111,6 +111,17 @@ func TestCupSnapshotSurvivesALaterSipAndANewConnection(t *testing.T) {
 	second.press(tea.KeyEnter)
 	second.see("tue 7:00 pm")
 	first.see("234.4 g left")
+
+	// Picking up a different copy mustn't lose the one on the desk.
+	first.paste(code)
+	first.press(tea.KeyEnter)
+	first.see("246.4 g left")
+	first.typeIn("m")
+	first.see("restore previous desk")
+	first.typeIn("u")
+	first.see("234.4 g")
+	first.press(tea.KeyEnter)
+	first.see("tue 7:00 pm")
 }
 
 func TestShortWindowKeepsContactAndExit(t *testing.T) {
@@ -146,4 +157,17 @@ func TestTypingAfterClearingAPaste(t *testing.T) {
 	v.see("got it.")
 	v.press(tea.KeyEsc)
 	v.see("you used it too.")
+}
+
+func TestPasteRecipeFromNarrowReceipt(t *testing.T) {
+	v := arrive(t)
+	v.Resize(26, 11)
+	v.paste("brew v1-21-3-93-3-63-29-  \r\n 359-5-107-158-209-303")
+	v.press(tea.KeyEnter)
+	v.see("take a sip")
+	v.Resize(80, 24)
+	v.press(tea.KeyEnter)
+	v.see("brew v1-21-3-93-3-63-29-359-5-107-158-209-303")
+	v.paste("brew v1-21-3-93-3-63-29-359-5\n/exit")
+	v.see("invalid recipe")
 }

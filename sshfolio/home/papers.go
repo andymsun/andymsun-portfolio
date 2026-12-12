@@ -7,12 +7,12 @@ import (
 )
 
 type pile struct {
-	brew    *brewer
-	dinner  *dinner
-	lifted  bool
-	removed *removed
+	brew     *brewer
+	dinner   *dinner
+	lifted   bool
+	previous *deskState
 }
-type removed struct {
+type deskState struct {
 	brew   brewer
 	dinner dinner
 }
@@ -22,6 +22,9 @@ func (p *pile) hasTicket() bool { return p.dinner.confirmed >= 0 }
 func (p *pile) any() bool       { return p.hasCup() || p.hasTicket() }
 
 func (p *pile) restore(c pocket) {
+	if p.any() {
+		p.previous = &deskState{*p.brew, *p.dinner}
+	}
 	p.brew.unpack(c)
 	if c.slot >= 0 {
 		p.dinner.confirmed, p.dinner.at = c.slot, c.slot
@@ -41,17 +44,18 @@ func (p *pile) key(k string) bool {
 		if !p.any() {
 			return false
 		}
-		p.removed = &removed{*p.brew, *p.dinner}
+		p.previous = &deskState{*p.brew, *p.dinner}
 		p.dinner.confirmed = -1
 		p.brew.reset()
 		p.lifted = false
 	case "u":
-		if p.removed == nil || p.any() {
+		if p.previous == nil {
 			return false
 		}
-		*p.brew = p.removed.brew
-		*p.dinner = p.removed.dinner
-		p.removed = nil
+		*p.brew = p.previous.brew
+		*p.dinner = p.previous.dinner
+		p.previous = nil
+		p.lifted = false
 	default:
 		return false
 	}
@@ -123,7 +127,7 @@ func (p *pile) view(c *palette, w, h int) view {
 		if p.brew.seconds() >= 86400 {
 			msg = "the cup’s cold. the recipe still works."
 		}
-	case p.removed != nil:
+	case p.previous != nil:
 		heading = "where was everything?"
 		msg = "see, this is why i don’t clean my desk."
 		action = "u undo"
@@ -131,13 +135,16 @@ func (p *pile) view(c *palette, w, h int) view {
 	lines := wrap(c.accent+heading, w)
 	if p.hasCup() {
 		b := p.brew
-		lines = append(lines, wrap(fmt.Sprintf("%s%.1f g · %.1f°c · %d sips", c.green, b.remaining(), b.temperature(), len(b.sips)), w)...)
+		lines = append(lines, wrap(fmt.Sprintf("%s%.1f g · %.1f°c · %s", c.green, b.remaining(), b.temperature(), sipCount(len(b.sips))), w)...)
 	}
 	if h >= 9 {
 		lines = append(lines, "")
 	}
 	if action != "" {
 		lines = append(lines, c.green+action)
+	}
+	if p.previous != nil && p.any() {
+		lines = append(lines, c.green+"u  restore previous desk")
 	}
 	lines = append(lines, wrap(msg, w)...)
 	footer := "d dinner   c coffee   esc back"
