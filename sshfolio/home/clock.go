@@ -38,7 +38,11 @@ func (m *Model) Schedule() tea.Cmd {
 	}
 	m.pending = true
 	start := time.Now()
-	return tea.Tick(100*time.Millisecond, func(time.Time) tea.Msg { return Frame{ex, start} })
+	delay := 100 * time.Millisecond
+	if b, ok := ex.(*brewer); ok && b.stage == taste {
+		delay = time.Second
+	}
+	return tea.Tick(delay, func(time.Time) tea.Msg { return Frame{ex, start} })
 }
 
 func (m *Model) Step(f Frame) tea.Cmd {

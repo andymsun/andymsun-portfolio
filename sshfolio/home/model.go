@@ -32,6 +32,8 @@ type Model struct {
 	searching      bool
 	pending        bool
 	matches        []string
+	recipeCode     bool
+	replay         recipe
 	choice, recent int
 	history        []string
 	cancelled      time.Time
@@ -109,7 +111,17 @@ func (m *Model) begin(text string) {
 
 func (m *Model) filter() {
 	m.choice = 0
-	m.matches = search(m.input.Value())
+	value := strings.TrimSpace(m.input.Value())
+	m.recipeCode = codePrefix.MatchString(value)
+	if m.recipeCode {
+		m.matches = nil
+		if r, ok := parseRecipe(value); ok {
+			m.replay = r
+			m.matches = []string{"coffee"}
+		}
+		return
+	}
+	m.matches = search(value)
 }
 
 func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
@@ -126,9 +138,15 @@ func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
 				m.history = m.history[1:]
 			}
 		}
+		if m.recipeCode {
+			m.exhibits["coffee"].(*brewer).repeat(m.replay)
+			if m.id == "coffee" {
+				m.notes = false
+			}
+		}
 		return m.open(id)
 	case tea.KeyTab:
-		if n > 0 {
+		if n > 0 && !m.recipeCode {
 			m.input.SetValue(m.matches[m.choice])
 			m.input.CursorEnd()
 			m.filter()

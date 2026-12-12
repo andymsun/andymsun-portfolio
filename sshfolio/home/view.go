@@ -238,7 +238,11 @@ func (m *Model) commands(w, h int) view {
 	}
 	lines := []string{c.accent + "~/ " + c.ink + string(input[first:pos]) + c.pick + caret + c.ink + string(input[pos+1:])}
 	if len(m.matches) == 0 {
-		lines = append(lines, wrap("no match. try /coffee, /research or /contact.", w)...)
+		msg := "no match. try /coffee, /research or /contact."
+		if m.recipeCode {
+			msg = "invalid recipe. paste the complete v1 code from a receipt."
+		}
+		lines = append(lines, wrap(msg, w)...)
 	} else {
 		if h > 8 {
 			lines = append(lines, "")
@@ -250,6 +254,9 @@ func (m *Model) commands(w, h int) view {
 			title := "/" + id
 			if w > 26 {
 				title = fit(title, 14) + pages[id].Label
+			}
+			if m.recipeCode {
+				title = fmt.Sprintf("repeat %d g / %d g", m.replay.dose, m.replay.water)
 			}
 			lines = append(lines, m.item(title, i, m.choice, w))
 		}
@@ -286,10 +293,13 @@ func (m *Model) heading(w int) string {
 			right = "/resume   /contact    " + right
 		}
 	}
-	if ansi.StringWidth(name)+len(right)+1 > w {
+	if b := m.exhibits["coffee"].(*brewer); !b.served.IsZero() && m.id != "coffee" && w >= 60 {
+		right = fmt.Sprintf("pour-over · %.0f°c   ", b.temperature()) + right
+	}
+	if ansi.StringWidth(name)+ansi.StringWidth(right)+1 > w {
 		return name
 	}
-	return fit(name, w-len(right)) + c.muted + right
+	return fit(name, w-ansi.StringWidth(right)) + c.muted + right
 }
 
 func (m *Model) View() string {
