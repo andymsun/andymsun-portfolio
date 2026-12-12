@@ -1,0 +1,73 @@
+.exhibit .prose { width: min(100%, 930px); font-size: clamp(.94rem, 1.18vw, 1rem); }
+.exhibit .prose > p { max-width: 73ch; margin: .8em 0 .5em; }
+.exhibit .prose h2 { font-size: clamp(1.7rem, 2.7vw, 2rem); }
+.caption, .footnote, .more { font-size: .86em; color: var(--muted); }
+.more, .actions, .footnote { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
+.actions button, .stage select { min-height: 2.6em; padding: .35em .72em; border: 1px solid var(--dim); }
+.actions .primary, .actions [aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.actions button:active:enabled { transform: translateY(1px); }
+.actions button:disabled { color: var(--dim); border-color: var(--rule); background: none; }
+.footnote { justify-content: space-between; margin-top: 1.25rem; }
+.more { margin-top: .55em; gap: 0 1.55em; }
+.more summary, .more a, .reset { min-height: 2.7em; color: var(--accent); display: inline-flex; align-items: center; cursor: pointer; }
+.more summary::before { content: '+ '; margin-right: .35em; }
+.more details[open] summary::before { content: '− '; }
+.more summary::-webkit-details-marker { display: none; }
+.more details[open] { flex-basis: 100%; }
+.more p { max-width: 72ch; }
+.reset { color: var(--muted); text-decoration: underline; text-underline-offset: .22em; }
+.dinner { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 6%; margin: 1.15em 0; }
+.dinner table { table-layout: fixed; width: calc(100% + 8px); margin: 0 -4px; border-spacing: 5px; }
+.dinner th { font-size: .9em; font-weight: normal; color: var(--muted); padding: .35em 0; }
+.dinner th:first-child { width: 4em; text-align: left; }
+.dinner td { padding: 0; }
+.dinner td button { width: 100%; height: 3em; font-size: 1.02em; color: var(--ink); }
+[data-free="1"] { background: #2f2a27; }
+[data-free="2"] { background: #37403a; }
+[data-free="3"] { background: #435949; }
+.dinner [data-free="4"] { background: #7f9f7e; color: var(--bg); }
+.dinner [data-free="5"] { background: #abc7a1; color: var(--bg); }
+.dinner [data-free="6"] { background: #e7e6ae; color: var(--bg); font-weight: bold; }
+[aria-selected="true"] button { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dinner td button:focus-visible { outline: 3px solid var(--accent); box-shadow: inset 0 0 0 2px var(--bg); }
+.dinner button.confirmed::before { content: '✓'; }
+.guests h3 { color: var(--accent); font-size: 1.14em; }
+.guests ul { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; color: var(--green); gap: .45em; margin: 1.25em 0; }
+.guests .out { color: var(--muted); }
+.guests p { min-height: 3.1em; margin: 1em 0; }
+.versions { margin: 1.5em 0; gap: .47em; }
+.paper { padding: 1.15em 0; border-block: 1px dashed var(--dim); }
+.paper small { display: block; color: var(--muted); font-size: .85rem; }
+.paper > div { display: flex; align-items: flex-start; gap: .55em; flex-wrap: wrap; margin-top: .85em; min-height: 4.35em; }
+.paper span { font-size: 1.35em; padding: .2em .45em; line-height: 1.5; }
+.paper .kept { color: var(--green); background: #adc9a417; }
+.paper .lost { color: #ffb289; background: #ff955c18; }
+.revision p { margin: 1.5em 0 .5em; min-height: 3em; }
+@media (hover: hover) {
+  .actions button:enabled:hover, .dinner button:hover { outline: 1px solid var(--ink); outline-offset: 2px; }
+  .more summary:hover, .reset:hover { color: var(--ink); }
+}
+@media (max-width: 52rem) {
+  .dinner { grid-template-columns: 1fr; gap: .85em; margin: .65em 0; }
+  .dinner table { border-spacing: 4px; }
+  .dinner td button { height: 2.85em; }
+  .guests ul { grid-template-columns: repeat(3,1fr); gap: .3em; margin: .7em 0; }
+  .guests p { min-height: auto; margin: .7em 0 1em; }
+  .actions button, .more a, .more summary, .reset { min-height: 44px; }
+  .footnote { gap: 0 .9em; margin-top: .85rem; }
+  .more { margin-top: 0; }
+  .footnote span { flex: 1; }
+  .paper > div { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+  .paper span { font-size: 1.12em; padding-left: .3em; }
+  .versions { margin: 1em 0; }
+  .versions button { font-size: .92em; }
+  .revision p { min-height: 4.5em; margin-top: 1em; }
+}
+@media (max-width: 23rem) {
+  .guests ul { grid-template-columns: repeat(2,1fr); }
+  .dinner th:first-child { width: 3.2em; }
+  .actions button { padding-inline: .5em; }
+}
+@media (forced-colors: active) {
+  [aria-selected="true"] button, .actions button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

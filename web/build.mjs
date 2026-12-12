@@ -72,7 +72,9 @@ const html = `<!doctype html>
   <meta name="theme-color" content="#1c191a">
   <link rel="icon" href="web/house.svg">
   <link rel="stylesheet" href="web/home.css">
+  <link rel="stylesheet" href="web/exhibits.css">
   <script defer src="web/room.js"></script>
+  <script defer src="web/exhibits.js"></script>
   <script defer src="web/commands.js"></script>
   <script defer src="web/home.js"></script>
 </head>
@@ -97,6 +99,7 @@ const html = `<!doctype html>
   </footer>
 </div>
 <div id="message" class="visually-hidden" role="status"></div>
+<script type="application/json" id="samples">${read('../sshfolio/home/samples.json').trim().replaceAll('<', '\\u003c')}</script>
 </body>
 </html>
 `

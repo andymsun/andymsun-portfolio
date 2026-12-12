@@ -32,7 +32,9 @@
     light: true,
     frame: 55,
   }
-  let timer,
+  const stages = new Map()
+  let active,
+    timer,
     menu = []
 
   $('.print').onclick = () => window.print()
@@ -151,13 +153,17 @@
     $('.reader').href = '?read#' + state.page
   }
   function show(id, returning = false, initial = false) {
+    active?.pause?.()
     const page = pages.get(id)
     state.page = id
     state.selected = history.state?.index || 0
     for (const p of pages.values()) p.hidden = p !== page
     const heading = page.querySelector('h1,h2')
     document.title = (id === 'home' ? 'Andy Sun' : page.dataset.label) + ' · andy@home'
-    menu = [...page.querySelectorAll('.menu a')]
+    if (exhibits[id] && !stages.has(id)) stages.set(id, setupExhibit(page, state))
+    active = stages.get(id)
+    active?.resume?.()
+    menu = active ? [] : [...page.querySelectorAll('.menu a')]
     pick(state.selected)
     toolbar()
     if (id !== 'home') animate()
@@ -229,7 +235,16 @@
       prompt.show()
       return
     }
-    if (['Enter', ' '].includes(k) && e.target.closest('a,button')) return
+    if (
+      ['Enter', ' '].includes(k) &&
+      e.target.closest('a,button,summary') &&
+      !e.target.hasAttribute('data-slot')
+    )
+      return
+    if (active?.key(k, e)) {
+      e.preventDefault()
+      return
+    }
     if (menu.length && ['ArrowDown', 'ArrowUp', 'j', 'k'].includes(k)) {
       e.preventDefault()
       pick(state.selected + (['ArrowUp', 'k'].includes(k) ? -1 : 1), true)

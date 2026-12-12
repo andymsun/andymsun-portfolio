@@ -10,7 +10,9 @@
   <meta name="theme-color" content="#1c191a">
   <link rel="icon" href="web/house.svg">
   <link rel="stylesheet" href="web/home.css">
+  <link rel="stylesheet" href="web/exhibits.css">
   <script defer src="web/room.js"></script>
+  <script defer src="web/exhibits.js"></script>
   <script defer src="web/commands.js"></script>
   <script defer src="web/home.js"></script>
 </head>
@@ -249,5 +251,33 @@
   </footer>
 </div>
 <div id="message" class="visually-hidden" role="status"></div>
+<script type="application/json" id="samples">{
+  "dinner": {
+    "people": ["you", "the host", "guest a", "guest b", "guest c", "guest d"],
+    "days": ["mon", "tue", "wed", "thu", "fri"],
+    "hours": ["5:30", "6:00", "6:30", "7:00", "7:30"],
+    "slots": [
+      3, 17, 21, 6, 49,
+      7, 25, 61, 31, 55,
+      39, 29, 44, 63, 30,
+      45, 62, 12, 59, 23,
+      20, 22, 9, 41, 6
+    ]
+  },
+  "samoa": {
+    "original": ["open gym", "friday", "6 pm", "court 2"],
+    "a": ["open gym", "saturday", "6 pm", "court 2"],
+    "b": ["open gym", "friday", "6 pm", "court 4"],
+    "conflict": ["open gym", "sunday", "6 pm", "court 4"],
+    "steps": ["original", "draft a", "draft b", "merge spans", "try a conflict"],
+    "notes": [
+      "both editors start here. a gets the new date. b gets the new court.",
+      "a changes friday to saturday. the court is still wrong.",
+      "b fixes the court. take this whole draft and we’re back to friday.",
+      "keep saturday from a and court 4 from b. so far we can use both edits.",
+      "now b also changed the day. the two edits overlap. which one stays?"
+    ]
+  }
+}</script>
 </body>
 </html>

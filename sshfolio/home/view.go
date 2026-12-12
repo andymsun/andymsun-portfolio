@@ -265,6 +265,9 @@ func (m *Model) body(h int) view {
 	if m.id == "home" {
 		return m.welcome(w, h)
 	}
+	if ex := m.exhibits[m.id]; ex != nil && !m.notes {
+		return ex.view(m.colors, min(w, 72), h)
+	}
 	return m.page(min(w, 72), h)
 }
 
@@ -323,9 +326,11 @@ func (m *Model) View() string {
 		lines[start+i] = strings.Repeat(" ", (w-bodyWidth)/2) + v.lines[offset+i]
 	}
 	if m.height > 1 {
-		hint := v.footer
+		var hint string
 		if !m.cancelled.IsZero() {
 			hint = "ctrl+c again to leave"
+		} else if v.footer != "" && !m.searching {
+			hint = v.footer
 		} else if len(v.lines) > h && !m.searching && m.id != "home" {
 			if w < 40 {
 				hint = fmt.Sprintf("%d/%d  ↑↓  esc", offset+h, len(v.lines))
@@ -342,7 +347,9 @@ func (m *Model) View() string {
 			if m.searching {
 				hint = "↑↓ pick  ↵ open  esc"
 			}
-		} else if hint == "" {
+		} else if m.searching {
+			hint = v.footer
+		} else {
 			hint = "/ quick index   ? help   esc back"
 			if len(pages[m.id].Items) > 0 {
 				hint = "↑↓ move   ↵ open   " + hint

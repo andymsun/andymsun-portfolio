@@ -16,6 +16,7 @@ import (
 type Classic string
 
 type position struct {
+	notes            bool
 	id               string
 	selected, scroll int
 }
@@ -23,6 +24,7 @@ type position struct {
 type Model struct {
 	position
 	stack          []position
+	exhibits       map[string]exhibit
 	width, height  int
 	colors         *palette
 	art            []string
@@ -42,7 +44,7 @@ func New(profile termenv.Profile, w, h int, visitor int64) *Model {
 	input.Cursor.SetMode(cursor.CursorStatic)
 	input.KeyMap.Paste.SetEnabled(false) // never read the server clipboard
 	input.Focus()
-	m := &Model{colors: newPalette(profile), input: input, visitor: visitor}
+	m := &Model{exhibits: exhibits(), colors: newPalette(profile), input: input, visitor: visitor}
 	m.id = "home"
 	m.Resize(w, h)
 	return m
@@ -84,6 +86,9 @@ func (m *Model) open(id string) tea.Cmd {
 func (m *Model) back() {
 	if m.searching {
 		m.searching = false
+	} else if m.notes {
+		m.notes = false
+		m.scroll = 0
 	} else if n := len(m.stack); n > 0 {
 		m.position, m.stack = m.stack[n-1], m.stack[:n-1]
 	} else {
@@ -204,9 +209,30 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	if m.searching {
 		return m.edit(key)
 	}
+	// A terminal can deliver several keystrokes in one read. Never unpack
+	// bracketed paste or a command such as /projects into shortcuts.
+	if key.Type == tea.KeyRunes && len(key.Runes) > 1 && !key.Alt && strings.Trim(string(key.Runes), "123456789hjkl") == "" {
+		for _, r := range key.Runes {
+			if cmd := m.Key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}}); cmd != nil {
+				return cmd
+			}
+		}
+		return nil
+	}
 	items := pages[m.id].Items
 	_, h := m.space()
 	k := key.String()
+	if play := m.exhibits[m.id]; play != nil {
+		if k == "n" {
+			m.notes = !m.notes
+			m.scroll = 0
+			return nil
+		}
+		if !m.notes && play.key(k) {
+			m.scroll = 0
+			return nil
+		}
+	}
 	switch k {
 	case "/", "ctrl+k", ":":
 		m.begin("")
