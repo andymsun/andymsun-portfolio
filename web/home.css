@@ -42,6 +42,12 @@ header nav { margin-left: auto; }
 kbd { color: var(--ink); }
 kbd + span { margin-left: .55em; }
 main { flex: 1; padding: clamp(1.5em, 5vh, 3em) 0; min-width: 0; }
+.interactive .page, #home { scroll-margin-top: 100svh; }
+.reader span { white-space: pre; }
+.room-view { color: var(--green); }
+.byline a { display: inline-flex; align-items: center; min-height: 28px; }
+#motion::before { content: 'Ⅱ'; margin-right: .45em; }
+#motion[aria-label^="play"]::before { content: '▷'; }
 .interactive main { display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); }
 .interactive #home { display: grid; grid-template-columns: 54% 40%; gap: 6%; align-items: center; }
 .scene { position: relative; line-height: 0; isolation: isolate; }
@@ -99,6 +105,9 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
   .motion .cursor { animation: blink 1.65s steps(1) infinite; }
   @keyframes blink { 74% { opacity: .35; } }
 }
+@media (min-width: 53rem) {
+  main:has(.exhibit:not([hidden])) { padding-block: 1.2em; }
+}
 @media (max-width: 52rem) {
   :root { font-size: 1rem; }
   #shell { max-width: 37rem; padding: .3em 0; }
@@ -106,7 +115,7 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
   header nav { gap: 1em; }
   main { padding: 1.15em 0; }
   .interactive #home { grid-template-columns: 1fr; gap: 1.05em; }
-  .scene { width: min(100%, 30rem); margin: auto; }
+  .scene { width: min(100%, 30rem, max(18rem,43svh)); margin: auto; }
   .intro { margin: .6em 0 .95em; }
   .intro p:last-child { margin-top: 1em; }
   .menu a { min-height: 44px; padding: .51em .68em; }
@@ -114,10 +123,21 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
   #keys { column-gap: 1.2em; }
   #cup { order: 2; flex-basis: 100%; text-align: right; }
 }
+@media (min-width: 48rem) and (max-width: 52rem) and (max-height: 55rem) {
+  #shell:has(#home:not([hidden])) { max-width: none; }
+  .interactive #home { grid-template-columns: 52% 44%; gap: 4%; }
+  .scene { width: 100%; }
+}
+@media (max-width: 24rem) {
+  #motion::before { display: none; }
+}
 @media (max-width: 39rem) {
   #back:not([hidden]) ~ nav { display: none; }
   #back { margin-left: auto; }
-  #keys, footer { font-size: .94em; }
+  footer { font-size: .87rem; column-gap: .65em; }
+  #keys { font-size: 1em; }
+  header:has(.room-view:not([hidden])) nav {flex-basis:100%;}
+  .room-view {margin-left:auto;}
   #keys .desktop { display: none; }
   #projects .menu a b { min-width: 0; }
   #projects .menu a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .05em 1em; }
@@ -132,6 +152,7 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
 @media (max-width: 23rem) {
   header, header nav, footer { font-size: .85rem; gap: .75em; }
   .brand { font-size: 1em; gap: .4em; }
+  .reader span { display: none; }
 }
 @media (forced-colors: active) {
   :focus-visible, .menu a.picked { outline: 2px solid Highlight; }
@@ -150,6 +171,7 @@ html:not(.interactive) .menu small, html:not(.interactive) .cursor { display: no
   #resume h3 { font-size: 11pt; }
   h3 small { display: inline; float: right; margin: 0; }
   .byline { margin: .35em 0 1.6em; font-size: 9pt; }
+  .byline a { min-height: auto; }
   .entry { break-inside: avoid; margin-top: .95em; }
   .entry p { margin-top: .15em; }
 }
@@ -209,7 +231,7 @@ main:has(#terminal:not([hidden])) { padding-block: 1.15em; }
   .scrollback { max-height: max(11rem,100dvh - 17rem); }
 }
 @media (max-width: 39rem) {
-  #keys { column-gap: 1em; }
+  #keys { column-gap: .9em; }
   #terminal-link kbd { display: none; }
   #terminal-link span { margin: 0; }
 }

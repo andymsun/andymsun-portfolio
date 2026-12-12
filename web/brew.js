@@ -293,7 +293,12 @@ exhibits.coffee = function coffee(root, state) {
     sub.textContent =
       (label ? 'space ' + label + '  ·  ' : '') + 'enter ' + primary + (help ? '  ·  ' + help : '')
     picture.disabled = !label
-    picture.setAttribute('aria-label', label || titles[idx])
+    picture.setAttribute(
+      'aria-label',
+      label
+        ? label + ' with the ' + (p === 'grind' ? 'grinder' : p === 'taste' ? 'cup' : 'kettle')
+        : titles[idx],
+    )
     updateCup()
     draw()
   }

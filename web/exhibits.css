@@ -143,12 +143,13 @@
   .queue li { padding-inline: .32em; }
 }
 @media (max-width: 27rem) {
-  .tiles { gap: 2px; }
-  .tiles button { min-height: 28px; aspect-ratio: auto; font-size: .75em; }
+  .tiles { gap: 1px; width: calc(100% + 12px); margin-inline: -6px; }
+  .tiles button { min-height: 31px; aspect-ratio: auto; font-size: .75em; }
 }
 .tiles [data-status="review"]::before { content: '!'; position: absolute; top: 0; right: 2px; font-size: .72em; font-weight: bold; line-height: 1; }
 .tiles [data-status="passed"]::after { content: ''; position: absolute; bottom: 3px; left: 50%; width: .45em; border-bottom: 2px solid var(--bg); transform: translateX(-50%); }
 @media (min-width: 53rem) {
   main:has(#lawvics:not([hidden])) { padding-block: 1em; }
-  .audit { margin-block: 1.35em; }
+  .audit { margin-block: 1em; }
+  #lawvics .prose { max-width: 865px; }
 }

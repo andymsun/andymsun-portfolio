@@ -61,9 +61,12 @@
     }
   }
   if (query.has('read') || !canvas.getContext('2d')) {
-    const returnLink = $('.desk-link')
+    const returnLink = $('.room-view')
+    returnLink.hidden = false
     const sync = () => {
-      returnLink.href = 'index.html' + (location.hash || '#home')
+      const hash = location.hash || '#home'
+      returnLink.href = $('.desk-link').href = 'index.html' + hash
+      if (hash === '#home') window.scrollTo(0, 0)
     }
     sync()
     addEventListener('hashchange', sync)
@@ -97,7 +100,11 @@
     state.motion = value
     animate()
     const button = $('#motion')
-    if (button) button.textContent = state.motion ? 'pause room' : 'play room'
+    if (button) {
+      button.textContent = state.motion ? 'pause' : 'play'
+      button.setAttribute('aria-label', button.textContent + ' room motion')
+      button.title = button.getAttribute('aria-label')
+    }
   }
   reduced.onchange = () => toggleMotion(!reduced.matches)
   document.addEventListener('visibilitychange', animate)
@@ -173,8 +180,10 @@
     state.selected = history.state?.index || 0
     for (const p of pages.values()) p.hidden = p !== page
     const heading = page.querySelector('h1,h2')
+    if (heading.tagName === 'H2') heading.setAttribute('aria-level', '1')
     document.title = (id === 'home' ? 'Andy Sun' : page.dataset.label) + ' · andy@home'
     if (exhibits[id] && !stages.has(id)) stages.set(id, setupExhibit(page, state))
+    for (const h of page.querySelectorAll('h3')) h.setAttribute('aria-level', '2')
     active = stages.get(id)
     active?.resume?.()
     menu = active || id === 'terminal' ? [] : [...page.querySelectorAll('.menu a')]
@@ -288,6 +297,10 @@
     if (active?.key(k, e)) {
       e.preventDefault()
       return
+    }
+    if (menu.length && !e.target.closest('.menu') && ['ArrowDown', 'ArrowUp', ' '].includes(k)) {
+      const top = menu[0].getBoundingClientRect().top
+      if ((top > innerHeight && state.page !== 'home') || (k === 'ArrowUp' && scrollY > 0)) return
     }
     if (menu.length && ['ArrowDown', 'ArrowUp', 'j', 'k'].includes(k)) {
       e.preventDefault()
