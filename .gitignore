@@ -10,3 +10,4 @@ sshfolio/.ssh/
 
 # scratch
 .DS_Store
+/.home-local-*/
