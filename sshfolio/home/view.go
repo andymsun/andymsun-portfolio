@@ -374,7 +374,7 @@ func (m *Model) View() string {
 	}
 	if m.height > 1 {
 		var hint string
-		if !m.cancelled.IsZero() {
+		if time.Since(m.cancelled) < 2*time.Second {
 			hint = "ctrl+c again to leave"
 		} else if v.footer != "" && !m.searching {
 			hint = v.footer

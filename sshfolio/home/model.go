@@ -14,6 +14,7 @@ import (
 
 // Classic asks the SSH session to switch to the original command line.
 type Classic string
+type clearNotice struct{}
 
 type position struct {
 	notes            bool
@@ -213,9 +214,15 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 		m.searching = false
 		m.input.SetValue("")
 		m.recent = 0
-		return nil
+		return tea.Tick(2*time.Second, func(time.Time) tea.Msg { return clearNotice{} })
 	}
 	m.cancelled = time.Time{}
+	// ESC followed immediately by a menu shortcut arrives as Alt+key.
+	// Preserve Alt word navigation and pasted input in both text editors.
+	if key.Alt && !key.Paste && key.Type == tea.KeyRunes && len(key.Runes) == 1 && strings.ContainsRune("123456789/?", key.Runes[0]) && m.id != "terminal" {
+		m.back()
+		key.Alt = false
+	}
 	if key.Type == tea.KeyEsc {
 		if m.id == "terminal" && !m.searching && m.input.Value() != "" {
 			m.input.SetValue("")
@@ -254,7 +261,7 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	}
 	// A terminal can deliver several keystrokes in one read. Never unpack
 	// bracketed paste or a command such as /projects into shortcuts.
-	if key.Type == tea.KeyRunes && len(key.Runes) > 1 && !key.Alt && strings.Trim(string(key.Runes), "123456789hjkl") == "" {
+	if key.Type == tea.KeyRunes && len(key.Runes) > 1 && len(key.Runes) <= 16 && !key.Alt && strings.Trim(string(key.Runes), "123456789hjkl") == "" {
 		for _, r := range key.Runes {
 			if cmd := m.Key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}}); cmd != nil {
 				return cmd

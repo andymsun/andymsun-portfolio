@@ -2,6 +2,7 @@ package app
 
 import (
 	"strings"
+	"time"
 
 	"sshfolio/home"
 
@@ -21,7 +22,13 @@ func newPortfolio(r *lipgloss.Renderer, s Session) *portfolio {
 	return &portfolio{desk: home.New(r.ColorProfile(), s.Cols, s.Rows, s.Visitor), renderer: r, session: s}
 }
 
-func (p *portfolio) Init() tea.Cmd { return tea.SetWindowTitle("andy@home") }
+type minute struct{}
+
+func nextMinute() tea.Cmd {
+	return tea.Every(time.Minute, func(time.Time) tea.Msg { return minute{} })
+}
+
+func (p *portfolio) Init() tea.Cmd { return tea.Batch(tea.SetWindowTitle("andy@home"), nextMinute()) }
 
 func (p *portfolio) View() string {
 	if p.classic != nil {
@@ -32,6 +39,8 @@ func (p *portfolio) View() string {
 
 func (p *portfolio) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case minute:
+		return p, nextMinute()
 	case tea.WindowSizeMsg:
 		p.session.Cols, p.session.Rows = msg.Width, msg.Height
 		p.desk.Resize(msg.Width, msg.Height)
@@ -48,14 +57,11 @@ func (p *portfolio) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return p, tea.Batch(m.Init(), tea.EnableMouseCellMotion)
 	case tea.KeyMsg:
 		if p.classic == nil {
-			if cmd := p.desk.Key(msg); cmd != nil {
-				return p, cmd
-			}
-			return p, p.desk.Schedule()
+			return p, tea.Batch(p.desk.Key(msg), p.desk.Schedule())
 		}
 		if msg.Type == tea.KeyEnter && strings.TrimSpace(p.classic.in.Value()) == "/home" {
 			p.classic = nil
-			return p, tea.Batch(p.Init(), tea.DisableMouse)
+			return p, tea.Batch(tea.SetWindowTitle("andy@home"), tea.DisableMouse)
 		}
 	}
 	if p.classic != nil {
