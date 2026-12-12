@@ -273,6 +273,18 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 	_, h := m.space()
 	k := key.String()
 	if play := m.exhibits[m.id]; play != nil {
+		if !m.notes {
+			switch ex := play.(type) {
+			case *drafts:
+				if ex.choice != "" && (k == "enter" || k == " ") {
+					return m.open("courts")
+				}
+			case *courts:
+				if k == "e" {
+					return m.open("samoa")
+				}
+			}
+		}
 		if k == "n" {
 			m.notes = !m.notes
 			m.scroll = 0

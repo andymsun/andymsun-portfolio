@@ -151,7 +151,7 @@ function dinner(root) {
   }
 }
 
-function disagreement(root) {
+function disagreement(root, state) {
   const { original, a, b, conflict, steps, notes } = samples.samoa
   let step = 0,
     choice = ''
@@ -164,12 +164,16 @@ function disagreement(root) {
     </div>
     <div class="actions decision">
       <button class="primary" data-next></button>
+      <a class="primary" id="posted" href="#courts" hidden>see the play board ↵</a>
+      <button data-undo hidden>undo edit</button>
       <button data-side="a">a · saturday</button><button data-side="b">b · sunday</button>
     </div>
-    <div class="footnote"><span>← → compare drafts · enter advances · a / b chooses a day</span><button class="reset">reset</button></div>`
+    <div class="footnote"><span>← → compare drafts · enter advances · a / b moves open gym on the sample board</span><button class="reset">reset</button></div>`
   const buttons = [...root.querySelectorAll('.versions button')]
   const sides = [...root.querySelectorAll('[data-side]')]
   const next = root.querySelector('[data-next]')
+  const posted = root.querySelector('#posted')
+  const undo = root.querySelector('[data-undo]')
   function draw() {
     const unresolved = step === 4 && !choice
     buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', step === i))
@@ -208,9 +212,13 @@ function disagreement(root) {
     })
     root.querySelector('.paper div').innerHTML = result.join('')
     root.querySelector('.revision p').textContent = choice
-      ? 'you settled the date. the court change survived either way.'
+      ? 'you moved open gym to ' +
+        (choice === 'a' ? a : conflict)[1] +
+        '. the players on court 2 just moved to court 4.'
       : notes[step]
-    next.hidden = unresolved
+    next.hidden = step === 4
+    posted.hidden = !choice
+    undo.hidden = !choice
     next.textContent = step === 4 ? 'start over' : steps[step + 1] + ' ↵'
     sides.forEach((btn) => (btn.hidden = !unresolved))
   }
@@ -218,14 +226,22 @@ function disagreement(root) {
     const focus = document.activeElement
     step = n
     choice = side
+    if (side) state.ruling = side
     draw()
     if (focus === next && next.hidden) sides[0].focus({ preventScroll: true })
-    else if (sides.includes(focus)) next.focus({ preventScroll: true })
+    else if (sides.includes(focus) && choice) posted.focus({ preventScroll: true })
+    else if (focus === posted || focus === undo || sides.includes(focus))
+      (step === 4 ? sides[0] : next).focus({ preventScroll: true })
   }
   buttons.forEach((btn, i) => (btn.onclick = () => show(i)))
   sides.forEach((btn) => (btn.onclick = () => show(4, btn.dataset.side)))
   next.onclick = () => show((step + 1) % 5)
-  root.querySelector('.reset').onclick = () => show(0)
+  function reset(to) {
+    state.ruling = ''
+    show(to)
+  }
+  root.querySelector('.reset').onclick = () => reset(0)
+  undo.onclick = () => reset(4)
   draw()
   return {
     key(k) {
@@ -233,9 +249,11 @@ function disagreement(root) {
         show(4, ['b', 'ArrowRight'].includes(k) ? 'b' : 'a')
       else if (k === 'ArrowLeft') show((step + 4) % 5)
       else if (k === 'ArrowRight' || k === 'Enter' || k === ' ') {
-        if (step === 4 && !choice) sides[0].focus()
+        if (choice && (k === 'Enter' || k === ' ')) posted.click()
+        else if (step === 4 && !choice) sides[0].focus()
         else show((step + 1) % 5)
-      } else if (k === 'r') show(0)
+      } else if (k === 'r') reset(0)
+      else if (k === 'u' && choice) reset(4)
       else return false
       return true
     },

@@ -41,13 +41,14 @@ type exhibit interface {
 }
 
 func exhibits() map[string]exhibit {
+	board := &courts{courtBoard: samples.Courts}
 	return map[string]exhibit{
 		"coffee":   newBrewer(),
-		"courts":   &courts{courtBoard: samples.Courts},
+		"courts":   board,
 		"lawvics":  newAudit(),
 		"train":    &train{t: cue, cut: "a", divider: 50},
 		"when2eat": newDinner(),
-		"samoa":    &drafts{},
+		"samoa":    &drafts{board: board},
 	}
 }
 
@@ -196,18 +197,25 @@ func (d *dinner) view(c *palette, w, h int) view {
 }
 
 type drafts struct {
+	board  *courts
 	step   int
 	choice string
+}
+
+func (d *drafts) decide(choice string) {
+	d.choice = choice
+	d.board.ruling = choice
+	d.board.selected = 1
 }
 
 func (d *drafts) key(k string) bool {
 	if d.step == 4 && d.choice == "" {
 		switch k {
 		case "a", "left":
-			d.choice = "a"
+			d.decide("a")
 			return true
 		case "b", "right":
-			d.choice = "b"
+			d.decide("b")
 			return true
 		case "enter", " ":
 			return true
@@ -218,7 +226,14 @@ func (d *drafts) key(k string) bool {
 		d.step = (d.step + 4) % 5
 	case "right", "l", "enter", " ":
 		d.step = (d.step + 1) % 5
+	case "u":
+		if d.choice == "" {
+			return false
+		}
+		d.decide("")
+		return true
 	case "r":
+		d.decide("")
 		d.step = 0
 	default:
 		return false
@@ -280,19 +295,19 @@ func (d *drafts) view(c *palette, w, h int) view {
 	}
 	lines = append(lines, wrap(strings.Join(parts, c.muted+" · "), w)...)
 	msg := s.Notes[d.step]
-	action := "↵ start over"
+	action := "↵ see play board · u undo"
 	if d.step < 4 {
 		action = "↵ " + s.Steps[d.step+1]
 	} else if d.choice == "" {
 		action = "a saturday  b sunday"
 	} else {
-		msg = "you chose " + d.choice + ". the court change survived either way."
+		msg = "you moved open gym to " + d.board.day() + ". the players on court 2 just moved to court 4."
 	}
 	if h >= 13 {
 		lines = append(lines, "")
 	}
-	if h > len(lines)+3 {
-		lines = append(lines, wrap(msg, w)...)
+	if note := wrap(msg, w); h > len(lines)+len(note) {
+		lines = append(lines, note...)
 	}
 	if h > len(lines)+1 {
 		lines = append(lines, "")

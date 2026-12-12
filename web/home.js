@@ -28,6 +28,7 @@
   }
   const state = {
     page: '',
+    ruling: '',
     selected: 0,
     motion: !reduced.matches && !query.has('fast'),
     light: true,

@@ -13,9 +13,31 @@ type courtBoard struct {
 }
 
 type courts struct {
+	ruling string
 	courtBoard
 	selected int
 	history  []int
+}
+
+func (b *courts) day() string {
+	switch b.ruling {
+	case "a":
+		return samples.Samoa.A[1]
+	case "b":
+		return samples.Samoa.Conflict[1]
+	default:
+		return samples.Samoa.Original[1]
+	}
+}
+
+func (b *courts) court(i int) string {
+	if i == 0 {
+		return "court 1"
+	}
+	if b.ruling != "" {
+		return samples.Samoa.B[3]
+	}
+	return samples.Samoa.Original[3]
 }
 
 func (b *courts) key(k string) bool {
@@ -24,8 +46,10 @@ func (b *courts) key(k string) bool {
 		b.selected = 1 - b.selected
 	case "1":
 		b.selected = 0
-	case "2":
-		b.selected = 1
+	case "2", "4":
+		if "court "+k == b.court(1) {
+			b.selected = 1
+		}
 	case "enter", " ":
 		team := b.Playing[b.selected]
 		b.Playing[b.selected] = [4]int(b.Queue[:4])
@@ -43,7 +67,7 @@ func (b *courts) key(k string) bool {
 		copy(b.Queue[4:], b.Queue[:4])
 		copy(b.Queue[:4], team[:])
 	case "r":
-		*b = courts{courtBoard: samples.Courts}
+		*b = courts{courtBoard: samples.Courts, ruling: b.ruling}
 	default:
 		return false
 	}
@@ -59,18 +83,23 @@ func (b *courts) view(c *palette, w, h int) view {
 	}
 	var lines []string
 	if h >= 14 {
-		lines = append(lines, c.accent+"open gym"+c.muted+"   sample night · doubles")
+		lines = append(lines, c.accent+"open gym"+c.muted+"   sample · doubles")
 		if w >= 54 && h >= 17 {
 			lines = append(lines, wrap(pages["courts"].Body[0], w)...)
 		}
 		lines = append(lines, "")
 	}
+	when := b.day() + " 6 pm"
+	if b.ruling != "" && w >= 32 {
+		when += " · court 2 → 4"
+	}
+	lines = append(lines, c.accent+when)
 	note := "one group ahead of you. finish two games to play."
 	if pos := slices.Index(b.Queue[:], b.You); pos >= 0 && pos < 4 {
 		note = "you’re up next, whichever court finishes first."
 	}
 	for i, team := range b.Playing {
-		label := fmt.Sprintf("  court %d ", i+1)
+		label := "  " + b.court(i) + " "
 		if i == b.selected {
 			label = c.green + "›" + label[1:] + c.ink
 		}
@@ -79,7 +108,13 @@ func (b *courts) view(c *palette, w, h int) view {
 		}
 		lines = append(lines, label+number(team[0])+number(team[2])+" │"+number(team[1])+number(team[3]))
 		if slices.Contains(team[:], b.You) {
-			note = fmt.Sprintf("you’re on court %d. have a good game.", i+1)
+			var others []string
+			for _, n := range team {
+				if n != b.You {
+					others = append(others, fmt.Sprintf("%02d", n))
+				}
+			}
+			note = "you’re on " + b.court(i) + " with " + strings.Join(others, ", ") + "."
 		}
 	}
 	if h >= 10 {
@@ -98,9 +133,9 @@ func (b *courts) view(c *palette, w, h int) view {
 	if h >= 10 {
 		lines = append(lines, "")
 	}
-	lines = append(lines, c.green+fmt.Sprintf("↵ finish court %d", b.selected+1))
+	lines = append(lines, c.green+"↵ finish "+b.court(b.selected))
 	lines = append(lines, wrap(note, w)...)
-	hint := "← → pick court   enter finish   u undo   r reset   n notes   esc back"
+	hint := "←→ court   ↵ finish   u undo   e edit notice   r reset   n notes"
 	if w < 69 {
 		hint = "←→ court  ↵ finish  u undo  r reset  esc"
 	}

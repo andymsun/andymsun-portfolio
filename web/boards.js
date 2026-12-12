@@ -1,9 +1,9 @@
-exhibits.courts = function courts(root) {
+exhibits.courts = function courts(root, state) {
   const sample = samples.courts
   let playing, queue, selected
   const history = []
   root.innerHTML = `
-    <div class="caption">sample night · doubles · four players per court</div>
+    <div class="caption notice"><span></span> · <a href="#samoa">edit the announcement</a></div>
     <div class="courts">${[1, 2]
       .map(
         (n) => `
@@ -23,9 +23,24 @@ exhibits.courts = function courts(root) {
   const undo = root.querySelector('.undo')
   const waiting = root.querySelector('.waiting')
   const number = (n) => (n === sample.you ? 'you' : String(n).padStart(2, '0'))
+  let lastRuling = ''
+  function courtLabel(i) {
+    return i === 0 ? 'court 1' : state.ruling ? samples.samoa.b[3] : samples.samoa.original[3]
+  }
   function render() {
+    const day =
+      state.ruling === 'a'
+        ? samples.samoa.a[1]
+        : state.ruling === 'b'
+          ? samples.samoa.conflict[1]
+          : samples.samoa.original[1]
+    if (lastRuling !== state.ruling) selected = 1
+    lastRuling = state.ruling
+    root.querySelector('.notice span').textContent =
+      'sample · ' + day + ' 6 pm' + (state.ruling ? ' · court 2 → 4' : '')
     courts.forEach((court, i) => {
       court.setAttribute('aria-pressed', i === selected)
+      court.firstElementChild.textContent = courtLabel(i)
       court.querySelectorAll('i').forEach((node, pos) => {
         const n = playing[i][pos]
         node.textContent = number(n)
@@ -38,11 +53,20 @@ exhibits.courts = function courts(root) {
     const place = queue.indexOf(sample.you)
     const on = playing.findIndex((team) => team.includes(sample.you))
     let note
-    if (on !== -1) note = 'you’re on court ' + (on + 1) + '. have a good game.'
+    if (on !== -1)
+      note =
+        'you’re on ' +
+        courtLabel(on) +
+        ' with ' +
+        playing[on]
+          .filter((n) => n !== sample.you)
+          .map(number)
+          .join(', ') +
+        '.'
     else if (place < 4) note = 'you’re up next, whichever court finishes first.'
     else note = 'one group ahead of you. finish two games to get on court.'
     waiting.textContent = note
-    finish.textContent = 'finish court ' + (selected + 1)
+    finish.textContent = 'finish ' + courtLabel(selected)
     undo.disabled = !history.length
   }
   function swap(i, backwards = false) {
@@ -82,6 +106,7 @@ exhibits.courts = function courts(root) {
   root.querySelector('.restart').onclick = reset
   reset()
   return {
+    resume: render,
     key(k) {
       switch (k) {
         case 'ArrowLeft':
@@ -91,7 +116,9 @@ exhibits.courts = function courts(root) {
           break
         case '1':
         case '2':
-          selected = Number(k) - 1
+        case '4':
+          if (k !== '1' && k !== (state.ruling ? '4' : '2')) return false
+          selected = k === '1' ? 0 : 1
           render()
           break
         case 'Enter':

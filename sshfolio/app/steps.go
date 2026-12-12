@@ -264,7 +264,7 @@ func chat(text string) []step {
 	case has("help"):
 		return []step{say("try /projects for the list, /research for what i’m working on, or /help for every command.")}
 	case has("coffee"):
-		return []step{th, say("Yes. Interests, in order: coffee, coffee, coffee, HCI. He would like you to know the order is a joke, and that it is not.")}
+		return []step{th, say("try /home, then /coffee. tap the grinder once. the fun part is what the scale does after you let go.")}
 	case has("sleep"):
 		return []step{th, say("The bio used to say \"a cs major that does not sleep\". It was removed for being too accurate.")}
 	case has("badminton"):

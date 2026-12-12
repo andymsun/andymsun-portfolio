@@ -153,3 +153,6 @@
   .audit { margin-block: 1em; }
   #lawvics .prose { max-width: 865px; }
 }
+.actions a.primary { min-height: max(2.6em, 44px); display: inline-flex; align-items: center; text-decoration: none; padding: .35em .72em; }
+.notice a { display: inline-flex; align-items: center; min-height: 2.1em; }
+@media (hover: hover) { .actions a.primary:hover { outline: 1px solid var(--ink); outline-offset: 2px; } }

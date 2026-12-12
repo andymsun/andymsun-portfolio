@@ -7,7 +7,7 @@
     "body": [
       "cs + applied math at uchicago",
       "flushing, queens → chicago, il",
-      "i have a tendency to turn minor inconveniences into software."
+      "i know where everything is on my desk. including what’s under everything else."
     ],
     "items": ["projects", "coffee", "about", "why", "contact"]
   },
@@ -27,7 +27,7 @@
     "aliases": ["dinner", "when to eat", "when 2 eat", "scheduling", "food"],
     "body": [
       "my friend got an internship so obviously dinner’s on them. anyway now i have to get six people in the same place.",
-      "i wanted to see who we’d lose by moving dinner half an hour. a 5 on a heat map doesn’t tell you if the sixth person is the one paying."
+      "two times work for five people. move dinner half an hour and it still works for five people. is it the same five people? click the number."
     ]
   },
   {
@@ -36,8 +36,8 @@
     "hint": "settle a disagreement",
     "aliases": ["merge", "span", "disagreement", "edits", "agents"],
     "body": [
-      "two drafts of the same announcement. one fixes the day, one fixes the court. which draft do you keep?",
-      "open gym was friday on court 2. a moves it to saturday. b moves it to court 4. we can keep both changes, until b also says sunday. now we need a reason to pick a day."
+      "a gets the new day. b gets the new court. neither one gets to see what the other changed.",
+      "a span can be as short as “friday”. keep the day from a and the court from b. if both change the day, we’ve got an actual disagreement. this is a toy example, so you get the deciding vote."
     ],
     "items": ["research"]
   },
@@ -58,8 +58,8 @@
     "hint": "run the play board",
     "aliases": ["badminton", "court", "queue", "rotation", "play board"],
     "body": [
-      "i help run a badminton club with over a hundred members. if you’ve just walked in, you have one question. when do i get to play?",
-      "i work on the club site and the live play board. here’s the bit i care about. when a game ends, the next four people should know where to go without asking me."
+      "two games end a few seconds apart. i tap the wrong court first. where did i just send the next eight people?",
+      "i’m the logistics officer for uchicago badminton. i work on the club site and the live play board. try finishing both games, undoing them, then finishing them in the other order. same people. different courts."
     ]
   },
   {
@@ -68,8 +68,8 @@
     "hint": "audit a batch",
     "aliases": ["law", "map", "states", "audit"],
     "body": [
-      "one question, fifty states. i built this for a hackathon at uchicago. the fun part was watching the map fill in. the problem was what a filled-in state implied.",
-      "the app runs state-specific searches in batches. a second pass checks the shape of the answer, the citation format and possible repeals. a complete response can still be wrong."
+      "one question, fifty states. when illinois turns green, did i get an answer or did i get the right answer?",
+      "i built Lawvics for a hackathon at uchicago. it runs a search for each state, then checks the fields, citation format and possible repeals. here i’ve planted errors in sample responses. a green square only tells you which checks passed."
     ],
     "links": [
       {"text": "source on github", "url": "https://github.com/andymsun/lawvics"},
@@ -84,16 +84,16 @@
     "aliases": ["archive", "more projects", "rivendell", "psiren", "spore in space", "prosperity", "cupboard companion", "tapdance", "betelgeuse", "sprout", "sophisticated style", "spatial creator suite"],
     "body": ["some of these got as far as the design doc. i’m keeping those here too."],
     "entries": [
-      {"name": "rivendell", "detail": "a 3d globe with flights, satellites and ships. plot everything at once and the first thing you lose is the planet. i worked on what to draw at each zoom level."},
-      {"name": "pSiren", "detail": "a music workspace for taking a song apart and putting it back together with a different voice. i wanted to swap the instrument and keep the notes."},
-      {"name": "spore in space", "detail": "a biology final turned browser roguelite. you’re a moss spore trying to survive 283 days outside the space station."},
-      {"name": "IMC prosperity 4", "detail": "a local python backtester for a trading competition. replaying a round meant i could change one decision and see what else broke."},
-      {"name": "cupboard companion", "detail": "a pantry that starts with a photo. saving a recipe is easy. remembering that i just used the last egg is the part i wanted help with."},
-      {"name": "tapdance", "detail": "i have my own keyboard layout. then i needed a typing test for it. then i needed quite a few more typing tests."},
-      {"name": "sophisticated.style · paused", "detail": "a canvas that turns decisions about type, spacing and corners into a DESIGN.md you can take to another project."},
+      {"name": "rivendell", "detail": "8,000 satellites, 6,000 flights and 500 ships. i can put all of them on a globe. now try finding one plane. i worked on what the map should draw as you zoom in."},
+      {"name": "pSiren", "detail": "i wanted to change who’s singing without changing the rest of the song. step one is getting the voice out. step two is dealing with everything that came out with it. instrument swaps are still a work in progress."},
+      {"name": "spore in space", "detail": "for my biology final i made a browser game where you’re a moss spore. there’s a reason you have to survive exactly 283 days outside the space station. it’s in the paper."},
+      {"name": "IMC prosperity 4", "detail": "a round ends and obviously i know what i should’ve done. i built a python backtester so i could go back and see if i was right."},
+      {"name": "cupboard companion", "detail": "if i have two eggs and i save a recipe that calls for two eggs, i still have two eggs. if i cook it, i don’t. this pantry app recognizes groceries in a photo and updates what’s left when you cook."},
+      {"name": "tapdance", "detail": "i have my own keyboard layout. i wanted a typing test for it. i ended up working on more than ten kinds of typing tests. anyway, this is the one where i’m pretty sure i’m the user."},
+      {"name": "sophisticated.style · paused", "detail": "if i say “a little tighter,” how much tighter? i made a canvas where you can move the type and spacing around and export the decisions as a DESIGN.md."},
       {"name": "spatial creator suite · design only", "detail": "a photo darkroom and an audio mixing stage for XREAL glasses. i got as far as designing how the same gestures could work in both."},
-      {"name": "betelgeuse · abandoned", "detail": "i tried building a browser with a native interface in rust. turns out the quarter ends even if your browser doesn’t work yet."},
-      {"name": "sprout", "detail": "a high school team project. we wrote the business plan for a local tutoring service."}
+      {"name": "betelgeuse · abandoned", "detail": "i tried writing the browser interface in rust with Slint and Dioxus. it was a lot of browser to build in one quarter. i stopped in march."},
+      {"name": "sprout", "detail": "a high school business plan for a local tutoring service. five of us worked out what we’d offer, how to run it and what we thought it would cost."}
     ],
     "items": ["why", "projects"]
   },
@@ -102,8 +102,8 @@
     "title": "make coffee",
     "aliases": ["brew", "pour over", "pourover", "caffeine", "grinder", "v60"],
     "body": [
-      "i was going to put a coffee button here. then i started thinking about how long the grinder spins after you let go.",
-      "my starting point is 18 g of coffee and 288 g of water. wet the grounds with 54 g, wait 30 seconds, then pour the rest. i like taking a second sip once it’s cooled down."
+      "give the crank one turn and take your hand off it. watch the scale.",
+      "i set this up for 18 g of coffee and 288 g of water. start with 54 g, wait 30 seconds, then pour the rest. if you’re curious what the wait does, skip it and compare the receipts."
     ],
     "links": [{"text": "pull an espresso in the original editor", "url": "editor.html#machine"}]
   },
@@ -112,12 +112,12 @@
     "title": "a little about me",
     "aliases": ["who", "who is andy", "who are you", "tell me about yourself", "tell me about you", "bio", "hci", "interests", "flushing", "queens", "uchicago", "photography", "hi", "hello", "hey", "yo"],
     "body": [
-      "i’m andy sun. i grew up in flushing, queens, and now i study computer science and computational & applied mathematics at the university of chicago.",
-      "i play badminton and help run open gym. if i have to explain the play board to someone, i get to watch exactly where they got stuck. then i get to go home and change it.",
-      "that’s a pretty good description of why i like human-computer interaction.",
-      "i also take pictures, make questionable amounts of coffee, and occasionally spend three weeks automating something that takes me four minutes."
+      "i’m andy sun. i’m from flushing, queens. i study computer science and computational & applied mathematics at uchicago.",
+      "i play badminton. i also work on the club website and the play board for open gym. which means i get to be the person who made the board and the person standing there looking at it going “ok but am i playing?”",
+      "you can put my name on a list. you can even put it first. i still need to know which court to walk to and who the other three people are.",
+      "i’m interested in human-computer interaction. i’d also really like to get on court."
     ],
-    "items": ["research", "resume", "contact"]
+    "items": ["courts", "research", "contact"]
   },
   {
     "id": "research",
@@ -125,10 +125,10 @@
     "label": "my research",
     "aliases": ["now", "what are you working on", "what do you do", "cuny", "mixture of agents", "paper", "models", "lab"],
     "body": [
-      "say i ask three language models to fix a paragraph. each fixes something different. each also quietly undoes something the others got right.",
-      "at CUNY College of Staten Island i work on Span-Aware Mixture of Agents (SAMOA). a span is a stretch of text. instead of picking a whole draft, can we decide which stretches to keep?",
-      "i write the code, tests and experiments. one comparison i care about is what changes if we give the same drafts to a system that combines whole answers. did we keep more of the good edits? what did we lose?",
-      "you can try a tiny version with a badminton announcement. the hard part starts when both edits touch the same words."
+      "an announcement says open gym is friday on court 2. one model fixes the day. another fixes the court. i want both edits. i don’t particularly want either answer.",
+      "at CUNY College of Staten Island i work on Span-Aware Mixture of Agents (SAMOA). a span is a stretch of text. i write the code and experiments to compare choosing spans with combining whole answers.",
+      "then i have to decide what counts as getting it right.",
+      "say i check for “saturday” and “court 4”. “don’t go to court 4 on saturday” passes both checks."
     ],
     "items": ["samoa", "resume"]
   },
@@ -138,9 +138,9 @@
     "aliases": ["ssh", "why ssh", "why a terminal", "why terminal", "sshfolio", "what is this", "how does this work", "source", "port 22"],
     "body": [
       "i thought it would be funny if you could ssh into my website.",
-      "then i had to figure out how to ssh into my actual server.",
-      "i stayed for the 80 columns. shrink the window and i have to decide what goes first. the lamp goes before the email address.",
-      "port 22 opens a little Go program. each visitor gets their own room. you can make coffee in yours while i’m still grinding beans in mine."
+      "i gave the website port 22. guess what i was using port 22 for.",
+      "anyway i moved my own ssh login. yours opens a little Go program. you can shrink the window and watch me decide what has to go. the lamp goes before the email address.",
+      "the part i like is that you can do this from a terminal you already have open. try adding “resume” to the end of the command."
     ],
     "links": [{"text": "read the source", "url": "https://github.com/andymsun/andymsun-portfolio"}],
     "items": ["projects", "home"]
@@ -153,7 +153,7 @@
     "body": ["Computer science and computational & applied mathematics · University of Chicago · B.S. expected June 2028"],
     "entries": [
       {"name": "CUNY College of Staten Island", "role": "Undergraduate researcher", "date": "2026", "detail": "Developed code, tests and comparative experiments for Span-Aware Mixture of Agents. Studied how to combine edits from multiple language model outputs."},
-      {"name": "TipTop Technologies", "role": "Software engineering intern", "date": "Summer 2026", "detail": "Built a Swift Capacitor plugin for iOS Live Activities and the Dynamic Island. Fixed a navigation crash by moving session state out of the view."},
+      {"name": "TipTop Technologies", "role": "Software engineering intern", "date": "Summer 2026", "detail": "Built a Swift Capacitor plugin for iOS Live Activities and the Dynamic Island. Found and fixed a bug that interrupted navigation between screens."},
       {"name": "KindEd", "role": "Software engineering intern", "date": "2026", "detail": "Built real-time collaboration with Django Channels, WebSockets and Redis. Implemented role-based access and invitation flows for school portals."},
       {"name": "LawBandit", "role": "Software engineering intern", "date": "Spring 2026", "detail": "Built a library of more than 25 reusable interface components for a legal technology guide."},
       {"name": "CareLumi", "role": "Software engineering intern", "date": "Fall 2025", "detail": "Fine-tuned language models for clinical documentation and built infrastructure for pilot deployments on AWS."},
@@ -168,7 +168,7 @@
     "title": "get in touch",
     "aliases": ["email", "mail", "hire", "hiring", "reach", "recruit", "github", "linkedin", "hello andy"],
     "body": [
-      "email is easiest. if you’re writing about a project, tell me what you tried. if you found a bug, i’d love to know what you thought was going to happen."
+      "email is easiest. if you found a bug, tell me what you did and what you thought was going to happen. i’m curious about both."
     ],
     "links": [
       {"text": "andy@andymsun.com", "url": "mailto:andy@andymsun.com"},
