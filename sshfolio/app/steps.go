@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand"
 	"strings"
+	"unicode"
 )
 
 // A step is one unit of the agent's output. Handlers return a list of them
@@ -66,6 +67,8 @@ func (m *Model) handle(text string) []step {
 	switch cmd {
 	case "/help", "?":
 		return []step{raw("help"), sayPlain("Or just ask something. I only know about Andy. Type / and keep typing to filter the menu.")}
+	case "/research", "/samoa", "/why":
+		return chat(cmd)
 	case "/now":
 		return []step{think(500), tool("Bash", "ps -o pid,stat,tag,cmd", fmt.Sprintf("%d processes", len(Now))), raw("now")}
 	case "/experience", "/history", "/cv":
@@ -234,32 +237,42 @@ func (m *Model) handle(text string) []step {
 	return chat(text)
 }
 
+func words(text string) string {
+	return strings.Join(strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}), " ")
+}
+
 func chat(text string) []step {
-	t := strings.ToLower(text)
+	t := " " + words(text) + " "
 	has := func(ws ...string) bool {
 		for _, w := range ws {
-			if strings.Contains(t, w) {
+			if strings.Contains(t, " "+w+" ") {
 				return true
 			}
 		}
 		return false
 	}
-	th := think(700 + rand.Intn(700))
+	th := think(150)
 	switch {
-	case has("why ssh", "ssh?", "why a terminal", "why terminal"):
-		return []step{th, say("An SSH session is the smallest interface there is: no layout engine, no fonts, no mouse required, a grid of cells. Designing for it forces a decision about what matters. andymsun.com is this same program with more pixels.")}
+	case has("ssh", "why a terminal", "why terminal") || t == " why ":
+		return []step{say("i thought it would be funny if you could ssh into my website. then i had to figure out how to ssh into my actual server."), say("you get a little Go program and a grid of characters. if i can make the projects work in 80 columns, i probably know which parts matter.")}
+	case has("samoa", "research", "mixture of agents"):
+		return []step{say("say one model fixes the day in an announcement and another fixes the room. if you take the second draft, you lose the first fix."), say("at CUNY College of Staten Island i work on SAMOA, Span-Aware Mixture of Agents. can we choose which pieces of each answer to keep? i write the experiments and compare against combining whole answers.")}
+	case has("who are you", "who is andy", "what are you", "what is this", "about andy", "about yourself") || t == " about ":
+		return []step{say("i’m andy, from flushing, queens. i study computer science and computational & applied math at uchicago. /projects is the fun part. /contact is the short version.")}
+	case has("help"):
+		return []step{say("try /projects for the list, /research for what i’m working on, or /help for every command.")}
 	case has("coffee"):
 		return []step{th, say("Yes. Interests, in order: coffee, coffee, coffee, HCI. He would like you to know the order is a joke, and that it is not.")}
 	case has("sleep"):
 		return []step{th, say("The bio used to say \"a cs major that does not sleep\". It was removed for being too accurate.")}
 	case has("badminton"):
 		return []step{th, say("Every open gym. Logistics officer for the UChicago club, which mostly means dues, suppliers, and a live board of who is on which court.")}
-	case has("hire", "job", "intern", "recruit", "resume", "cv"):
+	case has("hire", "job", "intern", "internship", "recruit", "resume", "résumé", "cv", "email", "contact"):
 		return []step{th, say("Good instinct. Email is fastest: andy@andymsun.com. He is a third year, graduating June 2028, and likes teams where he can own a large part of the outcome.")}
-	case has("hello", "hi ", "hey", "yo"):
-		return []step{th, say("Hi. I am a small Go program pretending to be a coding agent pretending to be Andy. Try /now.")}
-	case has("who are you", "what are you", "what is this"):
-		return []step{th, say("A terminal agent that only knows about one person. Type / to see what I can do, or ask why ssh.")}
+	case has("hello", "hi", "hey", "yo"):
+		return []step{say("hey! try /projects or ask me why ssh.")}
 	case has("hci", "interaction", "interface"):
 		return []step{th, say("Human–computer interaction is the part he keeps coming back to: making capable systems usable by people who did not build them. Interfaces for models that are not a chat box, and terminals, obviously.")}
 	case has("claude", "anthropic", "copy"):

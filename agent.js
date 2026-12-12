@@ -169,21 +169,37 @@
       if (window.Machine) window.Machine.auto();
     }]
   };
+  function tokens(text) {
+    return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  }
   function findIn(sel, words) {
     var hit = null;
     $$(sel).some(function (n) {
-      var txt = n.textContent.toLowerCase();
-      if (words.some(function (w) { return w.length > 2 && txt.indexOf(w) >= 0; })) { hit = n; return true; }
+      var txt = tokens(n.textContent);
+      if (words.some(function (w) { return w.length > 2 && txt.includes(w); })) { hit = n; return true; }
       return false;
     });
     return hit;
   }
 
   async function freeform(text) {
-    var t = text.toLowerCase(), words = t.split(/[^a-z0-9.]+/).filter(Boolean);
-    var has = function () { return Array.prototype.some.call(arguments, function (w) { return t.indexOf(w) >= 0; }); };
+    var words = tokens(text), t = ' ' + words.join(' ') + ' ';
+    function has(...phrases) {
+      return phrases.some(function (p) {
+        var phrase = tokens(p).join(' ');
+        return phrase && t.includes(' ' + phrase + ' ');
+      });
+    }
 
-    if (has('claude', 'codex', 'antigravity', 'opencode', ' agy') && has('switch', 'use', 'be ', 'skin', 'mode')) {
+    if (has('research', 'samoa', 'mixture of agents')) {
+      Site.go('experience');
+      return reply('say one model fixes the day in an announcement and another fixes the room. take the second draft and you lose the first fix. at CUNY College of Staten Island i work on SAMOA, Span-Aware Mixture of Agents. can we choose which pieces of each answer to keep?');
+    }
+    if (has('why ssh', 'why a terminal', 'why terminal', 'why use ssh')) {
+      return reply('i thought it would be funny if you could ssh into my website. then i had to figure out how to ssh into my actual server. try <code>ssh ssh.andymsun.com</code>. you get a little Go program and a grid of characters.');
+    }
+
+    if (has('claude', 'codex', 'antigravity', 'opencode', 'agy') && has('switch', 'use', 'be', 'skin', 'mode')) {
       var k = has('codex') ? 'codex' : has('antigravity', 'agy') ? 'agy' : has('opencode') ? 'opencode' : 'claude';
       setSkin(k); return;
     }
@@ -196,7 +212,7 @@
     var proj = null;
     $$('.proj').some(function (p) {
       var name = $('.name', p).textContent.trim().toLowerCase(), file = $('.file', p).textContent.toLowerCase().replace(/\.[a-z]+$/, '');
-      if (t.indexOf(name) >= 0 || words.indexOf(file) >= 0 || (name.split(' ')[0].length > 4 && t.indexOf(name.split(' ')[0]) >= 0)) { proj = p; return true; }
+      if (has(name, file) || (name.split(' ')[0].length > 4 && has(name.split(' ')[0]))) { proj = p; return true; }
       return false;
     });
     if (proj) {
@@ -217,16 +233,17 @@
       });
       return reply('<b>' + esc(h.textContent.replace(/\s+/g, ' ').trim()) + '</b>, ' + esc($('.xp-when', xp).textContent) + '. ' + esc($('p', xp).textContent));
     }
-    if (has('who', 'about him', 'tell me about')) return FLOWS.who[1]();
+    if (has('who is andy', 'who are you', 'about him', 'about yourself', 'about andy')) return FLOWS.who[1]();
     if (has('now', 'working on', 'doing', 'current')) return FLOWS.now[1]();
     if (has('ship', 'done', 'finished', 'built')) return FLOWS.shipped[1]();
     if (has('best', 'favorite', 'favourite', 'proud', 'impressive')) return FLOWS.best[1]();
-    if (has('hire', 'contact', 'email', 'intern', 'resume', 'cv', 'reach', 'recruit', 'looking')) return FLOWS.hire[1]();
-    if (has('why ssh', 'terminal', 'tui')) {
+    if (has('hire', 'contact', 'email', 'intern', 'internship', 'resume', 'résumé', 'cv', 'reach', 'recruit', 'looking')) return FLOWS.hire[1]();
+    if (has('terminal', 'tui')) {
       await think(700);
       return reply('A terminal is the smallest interface there is: no layout engine, no fonts, a grid of cells. Designing for one forces a decision about what matters. That\'s why the portfolio exists twice, here and on port 22.');
     }
     if (has('ssh')) return FLOWS.ssh[1]();
+    if (has('espresso tonic', 'tonic please', 'order')) { await think(400); Tonic.order(); return reply('One espresso tonic: ice, tonic, and a double shot poured slowly on top so it layers. Andy\'s order, and where my name comes from.'); }
     if (has('coffee', 'brew', 'latte', 'espresso', 'shot', 'machine', 'caffeine')) return FLOWS.coffee[1]();
     if (has('experience', 'history', 'career', 'jobs')) {
       await think(500);
@@ -239,9 +256,9 @@
       return reply('Python, TypeScript, Go, Swift, C, and R. React and Next.js, Django and Channels on the web side; AWS, GCP, Docker, Redis, and Postgres underneath. On the model side: evaluation, red-teaming, multi-agent systems, fine-tuning.');
     }
     if (has('badminton')) { await think(500); return reply('Every open gym. He\'s logistics officer for the UChicago club: dues, suppliers, a regional tournament, and a live board of who is on which court.'); }
-    if (has('espresso tonic', 'tonic please', 'order')) { await think(400); Tonic.order(); return reply('One espresso tonic: ice, tonic, and a double shot poured slowly on top so it layers. Andy\'s order, and where my name comes from.'); }
-    if (has('your name', 'who are you', 'mascot', 'tonic', 'bean')) { await think(400); Tonic.hop(18); return reply('I\'m Tonic, named after Andy\'s favourite drink, an espresso tonic. Underneath: 44 points on springs, a crema layer that sloshes, and two eyes. Drag me, pet me slowly, or type “tonic” anywhere on the page.'); }
-    if (has('love you', '<3', 'cute')) { await think(300); Tonic.mood('happy', 2000); Tonic.hop(16); return reply('Stop, I\'ll foam over.'); }
+    if (has('your name', 'mascot', 'tonic', 'bean')) { await think(400); Tonic.hop(18); return reply('I\'m Tonic, named after Andy\'s favourite drink, an espresso tonic. Underneath: 44 points on springs, a crema layer that sloshes, and two eyes. Drag me, pet me slowly, or type “tonic” anywhere on the page.'); }
+    if (text.trim() === '<3' || has('love you', 'cute')) { await think(300); Tonic.mood('happy', 2000); Tonic.hop(16); return reply('Stop, I\'ll foam over.'); }
+    if (has('help')) return reply('try a project name, “research” or “why ssh?”. the buttons below work too.');
     if (has('hello', 'hi', 'hey', 'yo', 'sup')) { await think(300); Tonic.hop(14); return reply('Hi. I only know about one person. The buttons below are the quick way in.'); }
     await think(600);
     return reply('I only know about Andy. Try a project by name (say, “Rivendell”), a company (“KindEd”), or one of the buttons.');
