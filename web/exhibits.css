@@ -3,19 +3,18 @@
 .exhibit .prose h2 { font-size: clamp(1.7rem, 2.7vw, 2rem); }
 .caption, .footnote, .more { font-size: .86em; color: var(--muted); }
 .more, .actions, .footnote { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
-.actions button, .stage select { min-height: 2.6em; padding: .35em .72em; border: 1px solid var(--dim); }
+.stage select { min-height: 2.6em; padding: .35em .72em; border: 1px solid var(--dim); }
 .actions .primary, .actions [aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.actions button:active:enabled { transform: translateY(1px); }
 .actions button:disabled { color: var(--dim); border-color: var(--rule); background: none; }
 .footnote { justify-content: space-between; margin-top: 1.25rem; }
-.more { margin-top: .55em; gap: 0 1.55em; }
-.more summary, .more a, .reset { min-height: 2.7em; color: var(--accent); display: inline-flex; align-items: center; cursor: pointer; }
+.more { margin-top: .55em; gap: .65em; }
+.more summary, .more a, .reset { color: var(--accent); cursor: pointer; }
 .more summary::before { content: '+ '; margin-right: .35em; }
 .more details[open] summary::before { content: '− '; }
 .more summary::-webkit-details-marker { display: none; }
 .more details[open] { flex-basis: 100%; }
 .more p { max-width: 72ch; }
-.reset { color: var(--muted); text-decoration: underline; text-underline-offset: .22em; }
+.reset { color: var(--muted); }
 .dinner { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 6%; margin: 1.15em 0; }
 .dinner table { table-layout: fixed; width: calc(100% + 8px); margin: 0 -4px; border-spacing: 5px; }
 .dinner th { font-size: .9em; font-weight: normal; color: var(--muted); padding: .35em 0; }
@@ -154,7 +153,7 @@
   #lawvics .prose { max-width: 865px; }
 }
 .actions a.primary { min-height: max(2.6em, 44px); display: inline-flex; align-items: center; text-decoration: none; padding: .35em .72em; }
-.notice a { display: inline-flex; align-items: center; min-height: 2.1em; }
+.notice { display: flex; align-items: center; flex-wrap: wrap; gap: .6em; }
 @media (hover: hover) { .actions a.primary:hover { outline: 1px solid var(--ink); outline-offset: 2px; } }
 .inspection ul { list-style: none; margin-top: .9em; padding: 0; font-size: .92em; }
 .inspection li { padding-block: .09em; }
@@ -170,9 +169,9 @@
   #lawvics .audit { margin-block: 1.2em; }
 }
 
-#one-user, #shelf .entry h3 a { display:inline-block; min-height: 28px; }
 #used { color: var(--green); display: block; }
-#one-user { color: var(--ink); text-decoration-style: dashed; text-decoration-color: var(--accent); }
+#one-user { display: flex; width: fit-content; margin-top: .7em; color: var(--ink); }
+#one-user::after { content: "↵" / ""; color: var(--accent); margin-left: 1em; }
 #one-user:hover { color: var(--accent); }
 #tapdance .prose { max-width: 710px; }
 .type-line { font-size: clamp(1.05rem, 3.7vw, 2.3rem); margin: 1.1em 0 .8em; overflow-wrap: anywhere; }

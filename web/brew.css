@@ -30,8 +30,8 @@
 .brew-actions { gap: .5em; }
 .sub { text-wrap: balance; font-size: .8em; color: var(--muted); line-height: 1.65; margin: 1em 0 .3em; white-space: pre-wrap; }
 .save-receipt { font-size: .88em; display:inline-flex; align-items:center; min-height: 2.7em; color: var(--green); }
-.recall { gap: 1.3em; }
-.recall button { color: var(--green); font-size: .87em; padding: .3em 0; border: 0; text-decoration: underline; text-underline-offset: .3em; }
+.recall { margin-top: .75em; }
+.recall button { color: var(--green); font-size: .87em; }
 .ticket { margin: 1em 0; border-block: 1px dashed var(--dim); padding: 1em 0; }
 .ticket div { line-height: 1.8; font-size: .94em; align-items: baseline; }
 .ticket span:last-child { color: var(--green); text-align: right; }
@@ -68,7 +68,7 @@
   .brew-actions button { padding-inline: .6em; }
   .guide { min-height: auto; }
   #coffee .more { flex-direction: column; align-items: stretch; }
-  #coffee .more a { display: block; }
+  #coffee .more summary { width: 100%; }
 }
 @media (max-width: 23rem) {
   .dials { gap: .5em; }

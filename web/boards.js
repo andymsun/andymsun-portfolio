@@ -3,7 +3,7 @@ exhibits.courts = function courts(root, state) {
   let playing, queue, selected
   const history = []
   root.innerHTML = `
-    <div class="caption notice"><span></span> · <a href="#samoa">edit the announcement</a></div>
+    <div class="caption notice"><span></span><a href="#samoa">edit the announcement</a></div>
     <div class="courts">${[1, 2]
       .map(
         (n) => `
