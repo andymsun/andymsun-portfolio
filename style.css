@@ -530,7 +530,7 @@ body.resizing .doc, body.resizing iframe { pointer-events: none; }
 .es-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.7rem; color: var(--dim); align-items: center; }
 .es-legend i { display: inline-block; width: 0.9rem; height: 2px; margin-right: 0.3rem; vertical-align: middle; }
 .lg-p { background: #e08a63; } .lg-t { background: repeating-linear-gradient(90deg, #e08a63 0 3px, transparent 3px 5px); } .lg-q { background: #5b8fd1; } .lg-w { background: #a06b45; } .lg-g { background: #9a968c; opacity: 0.6; }
-.es-report { border: 1px dashed var(--line); border-radius: 8px; padding: 0.8rem 1rem; background: var(--editor); display: grid; gap: 0.55rem; }
+.es-report:not([hidden]) { border: 1px dashed var(--line); border-radius: 8px; padding: 0.8rem 1rem; background: var(--editor); display: grid; gap: 0.55rem; }
 .es-report dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem 1rem; margin: 0; }
 .es-report dt { font: 0.66rem var(--mono); color: var(--dim); }
 .es-report dd { margin: 0; font: 500 0.84rem var(--mono); }

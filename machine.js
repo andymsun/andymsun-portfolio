@@ -241,7 +241,8 @@
     $('#es-load').disabled = s !== 'beans';
     $('#es-grind').disabled = !(s === 'grind' && M.hopper > 0 && !M.grinding);
     $('#es-dump').disabled = !(s === 'prep' && M.dosingCup > 0 && !(M.puck && M.puck.inBasket));
-    $('#es-wdt-auto').disabled = !(s === 'prep' && M.puck && M.puck.inBasket && !M.puck.tamped);
+    var canPrep = s === 'prep' && M.puck && M.puck.inBasket && !M.puck.tamped && !stir.auto;
+    $('#es-wdt-auto').disabled = $('#es-tamp').disabled = !canPrep;
     $('#es-insert').disabled = !(s === 'prep' && M.puck && M.puck.tamped);
     $('#es-lock').disabled = s !== 'lock';
     $('#es-brew').disabled = !(s === 'brew' || (M.shot && M.shot.running));
@@ -355,7 +356,7 @@
     for (var k = 0; k < next.length; k++) if (next[k] > 0) next[k] = lerp(next[k], mean, 0.006);
     p.cells = next; p.U = evenness(p);
   }
-  var stir = { on: false, x: null, y: null, moved: 0, t0: 0 }, tamp = { on: false, ox: 0, oy: 0, force: 0 };
+  var stir = { on: false, auto: false, x: null, y: null, moved: 0, t0: 0 }, tamp = { on: false, ox: 0, oy: 0, force: 0 };
   function drawPuck() {
     var W = puckCv.width, R = W * 0.43, cx = W / 2, cy = W / 2, p = M.puck;
     pctx.clearRect(0, 0, W, W);
@@ -403,7 +404,7 @@
   }
   function puckXY(e) { var r = puckCv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width * 2 - 1) / 0.86, y: ((e.clientY - r.top) / r.height * 2 - 1) / 0.86 }; }
   puckCv.addEventListener('pointerdown', function (e) {
-    var p = M.puck; if (!p || !p.inBasket || p.tamped || M.step !== 'prep') return;
+    var p = M.puck; if (!p || !p.inBasket || p.tamped || M.step !== 'prep' || stir.auto) return;
     try { puckCv.setPointerCapture(e.pointerId); } catch (x) {}
     var q = puckXY(e);
     stir.on = true; stir.x = q.x; stir.y = q.y; stir.moved = 0; stir.t0 = now();
@@ -422,7 +423,7 @@
   puckCv.addEventListener('pointerup', puckUp); puckCv.addEventListener('pointercancel', puckUp);
   // holding still turns a stir into a tamp
   setInterval(function () {
-    if (stir.on && !tamp.on && stir.moved < 0.06 && now() - stir.t0 > 380) {
+    if (stir.on && !stir.auto && !tamp.on && stir.moved < 0.06 && now() - stir.t0 > 380) {
       stir.on = false; tamp.on = true; tamp.ox = stir.x || 0; tamp.oy = stir.y || 0; tamp.force = 0;
       el.tamper.style.opacity = '0';
     }
@@ -474,17 +475,27 @@
   $('#es-dump').addEventListener('click', dumpCup);
   el.dcup.addEventListener('click', function () { if (M.step === 'prep') dumpCup(); });
   function autoStir() {
+    stir.auto = true;
+    setStep(M.step);
     return new Promise(function (res) {
       var t0 = now();
       (function go() {
         var t = (now() - t0) / 1000;
         for (var k = 0; k < 3; k++) { var a = t * 9 + k, r = 0.85 * (0.2 + 0.8 * ((t * 0.7) % 1)); stir.x = Math.cos(a) * r; stir.y = Math.sin(a) * r; stirAt(stir.x, stir.y, 0.32); }
         stir.on = true; paintPrep(); drawPuck();
-        if (M.puck && M.puck.U < 0.9 && t < 6) requestAnimationFrame(go); else { stir.on = false; stir.x = null; paintPrep(); drawPuck(); res(); }
+        if (M.puck && M.puck.U < 0.9 && t < 6) requestAnimationFrame(go);
+        else { stir.auto = stir.on = false; stir.x = null; paintPrep(); setStep(M.step); drawPuck(); res(); }
       })();
     });
   }
   $('#es-wdt-auto').addEventListener('click', function () { autoStir(); });
+  $('#es-tamp').addEventListener('click', function () {
+    stir.on = false;
+    tamp.ox = tamp.oy = 0;
+    tamp.force = 16;
+    finishTamp();
+    $('#es-insert').focus({ preventScroll: true });
+  });
   function insert() {
     if (!(M.puck && M.puck.tamped) || M.step !== 'prep') return;
     M.pf = 'unlocked'; M.lock = 0;
