@@ -26,19 +26,34 @@ const feedbackFile = ".ssh/feedback.log"
 
 var ratingWord = map[string]string{"1": "bad", "2": "fine", "3": "good"}
 
-func (m *Model) writeFeedback(rating, comment string) {
+func (m *Model) finishFeedback(message string) {
+	m.ask = false
+	m.pendingRating = ""
+	m.live = ""
+	m.status = ""
+	m.cur = nil
+	m.in.SetValue("")
+	m.in.Focus()
+	m.transcript = append(m.transcript, m.st.Dim.Render(wrap(message, m.textWidth())))
+	m.scrollBottom()
+}
+
+func (m *Model) writeFeedback(rating, comment string) error {
 	fb := Feedback{Time: time.Now().UTC(), Visitor: m.sess.Visitor,
 		Skin: m.p.Key, Rating: rating, Comment: strings.TrimSpace(comment), Duration: humanDuration(m.uptime()), Commands: m.cmdCount}
 	b, err := json.Marshal(fb)
 	if err != nil {
-		return
+		return err
 	}
-	f, err := os.OpenFile(feedbackFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(feedbackFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
-		return
+		return err
 	}
-	defer f.Close()
-	_, _ = f.Write(append(b, '\n'))
+	_, err = f.Write(append(b, '\n'))
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	return err
 }
 
 func readFeedback(limit int) ([]Feedback, int) {

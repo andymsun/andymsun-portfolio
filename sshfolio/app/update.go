@@ -40,6 +40,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmds = append(cmds, c)
 
 	case tea.KeyMsg:
+		if m.ask || m.pendingRating != "" {
+			switch msg.Type {
+			case tea.KeyEsc, tea.KeyCtrlC, tea.KeyCtrlL, tea.KeyCtrlD, tea.KeyCtrlT, tea.KeyCtrlN, tea.KeyCtrlP:
+				m.finishFeedback("(rating dismissed)")
+				if msg.Type == tea.KeyEsc || msg.Type == tea.KeyCtrlC {
+					return m, nil
+				}
+			}
+		}
 		switch msg.Type {
 		case tea.KeyCtrlC:
 			if time.Since(m.ctrlC) < 2*time.Second {
@@ -69,12 +78,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.pick != nil { // close the picker, nothing else
 				m.pick = nil
 				m.live = ""
-				return m, nil
-			}
-			if m.ask { // esc dismisses the rating prompt
-				m.ask = false
-				m.live = ""
-				m.transcript = append(m.transcript, m.st.Dim.Render("(rating dismissed)"))
 				return m, nil
 			}
 			if m.running() {
@@ -121,11 +124,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.live = ""
 				m.transcript = append(m.transcript, m.renderAsk()+"\n"+m.st.Dim.Render("> "+k))
 				if k == "0" {
-					m.queue = append(feedbackReply(k), m.queue...)
+					m.finishFeedback("(rating dismissed)")
 				} else {
 					m.pendingRating = k
-					m.awaitComment = true
-					m.queue = append([]step{sayPlain("Anything to add? Type it and press Enter, or Enter alone to skip. Andy reads these.")}, m.queue...)
+					m.cur = nil
+					m.in.Focus()
+					m.transcript = append(m.transcript, m.st.Fg.Render(wrap("Add an optional note for Andy. Enter saves it with your rating. Esc cancels.", m.textWidth())))
+					m.scrollBottom()
 				}
 			}
 			return m, nil
@@ -133,6 +138,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.lastKey = time.Now()
 		m.nudged = false
 		if m.booting {
+			return m, nil
+		}
+		if m.pendingRating != "" {
+			if msg.Type != tea.KeyEnter {
+				var cmd tea.Cmd
+				m.in, cmd = m.in.Update(msg)
+				return m, cmd
+			}
+			note := strings.TrimSpace(m.in.Value())
+			if strings.HasPrefix(note, "/") {
+				m.finishFeedback("(rating dismissed)")
+				m.submit(note)
+				return m, nil
+			}
+			if err := m.writeFeedback(m.pendingRating, note); err != nil {
+				m.setStatus("save failed · enter retry · esc cancel", 5*time.Second)
+				return m, nil
+			}
+			m.finishFeedback(feedbackReply(m.pendingRating))
 			return m, nil
 		}
 		// the konami code: tracked regardless of what the keys otherwise do,
@@ -153,18 +177,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		items := m.menuItems()
 		switch msg.Type {
 		case tea.KeyEnter:
-			if m.awaitComment && !m.running() { // the optional comment after a rating
-				comment := strings.TrimSpace(m.in.Value())
-				m.in.SetValue("")
-				m.awaitComment = false
-				m.writeFeedback(m.pendingRating, comment)
-				if comment != "" {
-					m.transcript = append(m.transcript, m.renderUser(comment))
-				}
-				m.queue = append(m.queue, feedbackReply(m.pendingRating)...)
-				m.pendingRating = ""
-				return m, nil
-			}
 			if len(items) > 0 && items[m.menuSel].Name != m.in.Value() {
 				m.in.SetValue(items[m.menuSel].Name)
 				m.in.CursorEnd()
@@ -249,7 +261,7 @@ func (m *Model) submit(text string) {
 // menuItems returns the slash commands matching the prompt, or nil.
 func (m *Model) menuItems() []Command {
 	v := m.in.Value()
-	if !strings.HasPrefix(v, "/") || m.booting {
+	if !strings.HasPrefix(v, "/") || m.booting || m.pendingRating != "" {
 		return nil
 	}
 	var out []Command
@@ -286,6 +298,12 @@ func (m *Model) advance() bool {
 			s := m.queue[0]
 			m.queue = m.queue[1:]
 			m.cur = &s
+			switch s.kind {
+			case stPick:
+				m.pick = s.pick
+			case stAsk:
+				m.ask = true
+			}
 			m.curStart = time.Now()
 			m.curVerb = randVerb()
 			if m.party {
@@ -409,10 +427,6 @@ func (m *Model) stepTick() (done bool, quit bool) {
 		m.live = m.renderAgents(s.agents, ms, false)
 		return false, false
 	case stPick:
-		if m.pick == nil && ms < 50 { // just arrived
-			m.pick = s.pick
-			m.in.Blur()
-		}
 		if m.pick == nil { // closed
 			m.live = ""
 			return true, false
@@ -420,9 +434,6 @@ func (m *Model) stepTick() (done bool, quit bool) {
 		m.live = m.renderPicker(m.pick)
 		return false, false
 	case stAsk:
-		if !m.ask && ms < 50 { // just arrived
-			m.ask = true
-		}
 		if !m.ask { // answered by a key
 			m.live = ""
 			return true, false

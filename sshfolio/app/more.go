@@ -85,16 +85,11 @@ func (m *Model) renderAsk() string {
 	return st.Box.BorderForeground(st.DimmerColor).Render(body)
 }
 
-func feedbackReply(rating string) []step {
-	switch rating {
-	case "1":
-		return []step{sayAs("Noted, and logged for real. Andy reads these. If it is fixable, it will be.", "clay")}
-	case "2":
-		return []step{say("Fine is honest. Logged. The web version has more pixels if that helps.")}
-	case "3":
-		return []step{sayAs("Thanks. Logged, and that one goes on the fridge.", "ok")}
+func feedbackReply(rating string) string {
+	if rating == "3" {
+		return "Logged. That one goes on the fridge."
 	}
-	return []step{sayPlain("Dismissed.")}
+	return "Logged. Thanks for the feedback."
 }
 
 // ---- raw blocks: mcp, skills, agents roster, status, doctor, login ------------

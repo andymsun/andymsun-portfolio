@@ -158,6 +158,8 @@ func (m Model) View() string {
 		r = st.Dimmer.Render("↑↓ enter esc")
 	case m.ask:
 		r = st.Dimmer.Render("0–3 to answer")
+	case m.pendingRating != "":
+		r = st.Dimmer.Render("enter saves · esc cancels")
 	case m.booting:
 		r = st.Dimmer.Render("esc to skip")
 	case m.running():
@@ -165,7 +167,7 @@ func (m Model) View() string {
 	default:
 		r = st.Dimmer.Render("the real thing is on the web too: andymsun.com")
 	}
-	if m.quietStatus && m.pick == nil && !m.ask {
+	if m.quietStatus && m.pick == nil && !m.ask && m.pendingRating == "" {
 		r = ""
 	}
 	gap = m.width - lipgloss.Width(l) - lipgloss.Width(r) - 1
