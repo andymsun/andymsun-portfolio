@@ -63,6 +63,9 @@ func query(command string) string {
 
 func find(command string) string {
 	key := query(command)
+	if key == "readme" {
+		return "home"
+	}
 	if key == "" {
 		return ""
 	}
@@ -138,6 +141,15 @@ func Read(command string) (string, bool) {
 		return SSH + "  ·  interactive room\n" + SSH + " plain  ·  read everything\n" +
 			SSH + " projects  ·  list projects\n" + SSH + " resume  ·  résumé\n" +
 			SSH + " contact  ·  email and links", true
+	}
+	cmd, args := splitLine(command)
+	switch cmd {
+	case "grep", "find":
+		return grep(args), true
+	case "tree", "ls", "dir":
+		return listFiles(cmd, "", args), true
+	case "pwd":
+		return "~/", true
 	}
 	page, ok := pages[find(command)]
 	if !ok {

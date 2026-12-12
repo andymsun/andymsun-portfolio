@@ -152,6 +152,7 @@ func (m *Model) page(w, h int) view {
 			"who are you?     why ssh?     cat resume.md",
 			"/projects     /research     /coffee     /contact",
 			"",
+			":   portfolio terminal · ls, cat, grep, cd, history",
 			"/plain   one column, no art",
 			"/classic   the original terminal  ·  /home comes back",
 			SSH + " resume   read from your own shell",
@@ -224,19 +225,23 @@ func (m *Model) page(w, h int) view {
 	return view{lines: lines, cursor: cur}
 }
 
-func (m *Model) commands(w, h int) view {
+func (m *Model) promptLine(w int, prefix string) string {
 	c := m.colors
 	input := []rune(m.input.Value() + " ")
 	pos := m.input.Position()
 	first := pos
-	for first > 0 && ansi.StringWidth(string(input[first-1:pos])) <= w-5 {
+	for first > 0 && ansi.StringWidth(string(input[first-1:pos])) <= w-len(prefix)-2 {
 		first--
 	}
 	caret := string(input[pos])
 	if c.profile == termenv.Ascii {
 		caret = "|" + caret
 	}
-	lines := []string{c.accent + "~/ " + c.ink + string(input[first:pos]) + c.pick + caret + c.ink + string(input[pos+1:])}
+	return c.accent + prefix + c.ink + string(input[first:pos]) + c.pick + caret + c.ink + string(input[pos+1:])
+}
+
+func (m *Model) commands(w, h int) view {
+	lines := []string{m.promptLine(w, "~/ ")}
 	if len(m.matches) == 0 {
 		msg := "no match. try /coffee, /research or /contact."
 		if m.recipeCode {
@@ -271,6 +276,9 @@ func (m *Model) body(h int) view {
 	}
 	if m.id == "home" {
 		return m.welcome(w, h)
+	}
+	if m.id == "terminal" {
+		return m.terminalView(min(72, w))
 	}
 	if ex := m.exhibits[m.id]; ex != nil && !m.notes {
 		return ex.view(m.colors, min(w, 72), h)
@@ -332,6 +340,10 @@ func (m *Model) View() string {
 	if m.searching {
 		start = top
 	}
+	if m.id == "terminal" && !m.searching {
+		start = top
+		offset = max(0, len(v.lines)-h-offset)
+	}
 	for i := 0; i < h && offset+i < len(v.lines); i++ {
 		lines[start+i] = strings.Repeat(" ", (w-bodyWidth)/2) + v.lines[offset+i]
 	}
@@ -341,6 +353,9 @@ func (m *Model) View() string {
 			hint = "ctrl+c again to leave"
 		} else if v.footer != "" && !m.searching {
 			hint = v.footer
+			if m.id == "terminal" && len(v.lines) > h && ansi.StringWidth(hint)+11 <= w {
+				hint = fit(hint, w-11) + c.muted + "pgup / pgdn"
+			}
 		} else if len(v.lines) > h && !m.searching && m.id != "home" {
 			if w < 40 {
 				hint = fmt.Sprintf("%d/%d  ↑↓  esc", offset+h, len(v.lines))
@@ -365,7 +380,7 @@ func (m *Model) View() string {
 				hint = "↑↓ move   ↵ open   " + hint
 			}
 			if m.id == "home" {
-				hint = "↑↓ move   ↵ open   / quick index   ? help   ctrl+d quit"
+				hint = "↑↓ move   ↵ open   / index   : terminal   ? help   ctrl+d quit"
 			}
 		}
 		lines[m.height-1] = c.muted + hint

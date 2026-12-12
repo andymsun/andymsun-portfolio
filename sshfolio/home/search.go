@@ -6,6 +6,7 @@ import (
 )
 
 var extras = []Page{
+	{ID: "terminal", Label: "portfolio terminal", Aliases: []string{"shell", "command line", "tty"}},
 	{ID: "help", Label: "keys and commands", Aliases: []string{"commands", "shortcuts"}},
 	{ID: "plain", Label: "read in one column", Aliases: []string{"all", "linear", "read", "text"}},
 	{ID: "espresso", Label: "the original espresso machine", Aliases: []string{"machine", "tonic", "opus"}},
@@ -41,9 +42,9 @@ func search(command string) []string {
 					rank = max(rank, 5)
 				case strings.HasPrefix(term, key):
 					rank = max(rank, 4)
-				case strings.Contains(term, " "+key):
+				case strings.Contains(term, " "+key) && key != "you" && key != "are" && key != "the":
 					rank = max(rank, 3)
-				case len(term) > 2 && strings.Contains(" "+key+" ", " "+term+" "):
+				case len(p.Body) > 0 && len(term) > 2 && term != "hello" && term != "hey" && term != "who" && strings.Contains(" "+key+" ", " "+term+" "):
 					rank = max(rank, 2)
 				}
 			}

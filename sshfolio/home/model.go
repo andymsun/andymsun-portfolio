@@ -22,6 +22,7 @@ type position struct {
 }
 
 type Model struct {
+	terminal shell
 	position
 	stack          []position
 	exhibits       map[string]exhibit
@@ -62,6 +63,8 @@ func (m *Model) Resize(w, h int) {
 
 func (m *Model) open(id string) tea.Cmd {
 	m.searching = false
+	m.recent = 0
+	m.input.SetValue("")
 	switch id {
 	case "exit":
 		return tea.Quit
@@ -89,6 +92,8 @@ func (m *Model) open(id string) tea.Cmd {
 }
 
 func (m *Model) back() {
+	m.input.SetValue("")
+	m.recent = 0
 	if m.searching {
 		m.searching = false
 	} else if m.notes {
@@ -121,6 +126,10 @@ func (m *Model) filter() {
 		}
 		return
 	}
+	if shellCommand(value) {
+		m.matches = []string{"terminal"}
+		return
+	}
 	m.matches = search(value)
 }
 
@@ -132,12 +141,12 @@ func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
 			return nil
 		}
 		id := m.matches[m.choice]
-		if text := strings.TrimSpace(m.input.Value()); text != "" {
-			m.history = append(m.history, text)
-			if len(m.history) > 40 {
-				m.history = m.history[1:]
-			}
+		text := strings.TrimSpace(m.input.Value())
+		if shellCommand(text) {
+			m.open("terminal")
+			return m.run(text)
 		}
+		m.remember(text)
 		if m.recipeCode {
 			m.exhibits["coffee"].(*brewer).repeat(m.replay)
 			if m.id == "coffee" {
@@ -146,7 +155,7 @@ func (m *Model) edit(key tea.KeyMsg) tea.Cmd {
 		}
 		return m.open(id)
 	case tea.KeyTab:
-		if n > 0 && !m.recipeCode {
+		if n > 0 && !m.recipeCode && !shellCommand(m.input.Value()) {
 			m.input.SetValue(m.matches[m.choice])
 			m.input.CursorEnd()
 			m.filter()
@@ -202,14 +211,24 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 		}
 		m.cancelled = time.Now()
 		m.searching = false
+		m.input.SetValue("")
+		m.recent = 0
 		return nil
 	}
 	m.cancelled = time.Time{}
 	if key.Type == tea.KeyEsc {
+		if m.id == "terminal" && !m.searching && m.input.Value() != "" {
+			m.input.SetValue("")
+			m.recent = 0
+			return nil
+		}
 		m.back()
 		return nil
 	}
 	if key.Type == tea.KeyCtrlL {
+		if m.id == "terminal" && !m.searching {
+			return m.run("clear")
+		}
 		return m.open("home")
 	}
 	if key.Type == tea.KeyRunes {
@@ -223,12 +242,15 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 			return r
 		}, string(key.Runes))
 		key.Runes = []rune(clean)
-		if key.Paste && !m.searching {
+		if key.Paste && !m.searching && m.id != "terminal" {
 			m.begin("")
 		}
 	}
 	if m.searching {
 		return m.edit(key)
+	}
+	if m.id == "terminal" {
+		return m.shellKey(key)
 	}
 	// A terminal can deliver several keystrokes in one read. Never unpack
 	// bracketed paste or a command such as /projects into shortcuts.
@@ -255,8 +277,10 @@ func (m *Model) Key(key tea.KeyMsg) tea.Cmd {
 		}
 	}
 	switch k {
-	case "/", "ctrl+k", ":":
+	case "/", "ctrl+k":
 		m.begin("")
+	case ":", "ctrl+t":
+		return m.open("terminal")
 	case "?":
 		return m.open("help")
 	case "q":
