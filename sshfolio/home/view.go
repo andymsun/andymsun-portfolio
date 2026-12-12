@@ -48,6 +48,7 @@ func (m *Model) contentWidth() int {
 }
 
 type view struct {
+	wide   bool
 	lines  []string
 	cursor int
 	footer string
@@ -111,20 +112,27 @@ func (m *Model) welcome(w, h int) view {
 	if len(left) == 0 {
 		return view{lines: right, cursor: cur}
 	}
-	rows := make([]string, max(len(left), len(right)))
-	start := (len(rows) - len(right)) / 2
+	return view{lines: right, cursor: cur}.beside(left, m.contentWidth()-w-3)
+}
+
+// Vertically center two columns while keeping the selected row in view.
+func (v view) beside(art []string, width int) view {
+	rows := make([]string, max(len(art), len(v.lines)))
+	start := (len(rows) - len(v.lines)) / 2
 	for i := range rows {
-		j := i - (len(rows)-len(left))/2
-		if j >= 0 && j < len(left) {
-			rows[i] = left[j] + c.ink + "   "
+		y := i - (len(rows)-len(art))/2
+		if y >= 0 && y < len(art) {
+			rows[i] = art[y] + "   "
 		} else {
-			rows[i] = strings.Repeat(" ", m.contentWidth()-w)
+			rows[i] = strings.Repeat(" ", width+3)
 		}
-		if k := i - start; k >= 0 && k < len(right) {
-			rows[i] += right[k]
+		if j := i - start; j >= 0 && j < len(v.lines) {
+			rows[i] += v.lines[j]
 		}
 	}
-	return view{lines: rows, cursor: start + cur}
+	v.cursor += start
+	v.lines = rows
+	return v
 }
 
 func (m *Model) page(w, h int) view {
@@ -283,6 +291,23 @@ func (m *Model) body(h int) view {
 	if ex := m.exhibits[m.id]; ex != nil && !m.notes {
 		return ex.view(m.colors, min(w, 72), h)
 	}
+	if w >= 106 && h >= 20 && m.colors.profile <= termenv.ANSI256 {
+		id := m.id
+		switch id {
+		case "projects":
+			id = pages[id].Items[m.selected]
+		case "about", "research", "why", "contact":
+		default:
+			id = ""
+		}
+		if id != "" {
+			v := m.page(w-51, h)
+			if len(v.lines) <= h {
+				v.wide = true
+				return v.beside(still(id).rows(m.colors), 48)
+			}
+		}
+	}
 	return m.page(min(w, 72), h)
 }
 
@@ -333,7 +358,7 @@ func (m *Model) View() string {
 	bodyWidth := w
 	if m.searching {
 		bodyWidth = min(68, w)
-	} else if m.id != "home" {
+	} else if m.id != "home" && !v.wide {
 		bodyWidth = min(w, 72)
 	}
 	start := top + max(0, (h-len(v.lines))/2)

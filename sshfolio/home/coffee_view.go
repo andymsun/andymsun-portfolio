@@ -239,19 +239,7 @@ func (b *brewer) view(c *palette, w, h int) view {
 	const side = 28
 	art := b.draw().rows(c)
 	text := b.controls(c, w-side-3, h)
-	lines := make([]string, max(len(art), len(text)))
-	for i := range lines {
-		y := i - (len(lines)-len(art))/2
-		if y >= 0 && y < len(art) {
-			lines[i] = art[y] + "   "
-		} else {
-			lines[i] = strings.Repeat(" ", side+3)
-		}
-		if j := i - (len(lines)-len(text))/2; j >= 0 && j < len(text) {
-			lines[i] += text[j]
-		}
-	}
-	return view{lines: lines, footer: hint}
+	return view{lines: text, footer: hint}.beside(art, side)
 }
 
 func (b *brewer) draw() bitmap {

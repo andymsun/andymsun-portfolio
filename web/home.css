@@ -235,3 +235,40 @@ main:has(#terminal:not([hidden])) { padding-block: 1.15em; }
   #terminal-link kbd { display: none; }
   #terminal-link span { margin: 0; }
 }
+
+.object {
+  position: relative; z-index: 1;
+  width: clamp(64px, 16vw, 118px);
+  aspect-ratio: 6/5;
+  background: url('objects.png') no-repeat;
+  background-size: 300% 300%;
+  image-rendering: pixelated;
+  float: right;
+  margin: -.25em 0 0 1em;
+}
+#projects .object[href="#samoa"], #research .object { background-position: 50% 0; }
+#projects .object[href="#train"] { background-position: 100% 0; }
+#projects .object[href="#courts"] { background-position: 0 50%; }
+#projects .object[href="#lawvics"] { background-position: 50% 50%; }
+#projects .object[href="#shelf"] { background-position: 100% 50%; }
+#about .object { background-position: 0 100%; }
+#why .object { background-position: 50% 100%; }
+#contact .object { background-position: 100% 100%; }
+.interactive .page:has(.object) { width: min(100%,69ch); margin: auto; }
+#projects .prose > p { max-width: 55ch; }
+@media (min-width: 64rem) {
+  .interactive .page:has(.object) { display: grid; width: 100%; grid-template-columns: 36% 58%; gap: 6%; align-items: center; }
+  .object { width: 90%; max-width: 23rem; justify-self: center; margin: 0; }
+  main:has(.page:not([hidden]) .object) { padding-block: 1.65em; }
+  .page:has(.object) .prose > p { margin: 1.1em 0; }
+  .page:has(.object) .prose > nav { margin-top: 1.4em; }
+}
+@media (max-width: 63.99rem) {
+  #projects .object { margin-bottom: .65em; }
+  .page:has(.object) .prose > nav { clear: both; }
+}
+@media (max-width: 26rem) {
+  .page:has(.object) .prose h2 { font-size: 1.55em; }
+  .object { margin-left: .5em; }
+  .page:has(.object) .prose > p { clear: both; }
+}

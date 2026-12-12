@@ -139,6 +139,12 @@
     if (!menu.length) return
     state.selected = (index + menu.length) % menu.length
     menu.forEach((a, i) => a.classList.toggle('picked', i === state.selected))
+    if (state.page === 'projects') {
+      const object = $('#projects .object')
+      const selected = menu[state.selected]
+      object.href = selected.hash
+      object.setAttribute('aria-label', 'open ' + selected.querySelector('b').textContent)
+    }
     if (focus) menu[state.selected].focus({ preventScroll: true })
     draw()
   }

@@ -125,7 +125,7 @@
     "label": "my research",
     "aliases": ["now", "what are you working on", "what do you do", "cuny", "mixture of agents", "paper", "models", "lab"],
     "body": [
-      "say i ask three language models to fix a paragraph. they all send back a better paragraph. they also each quietly undo something the others got right.",
+      "say i ask three language models to fix a paragraph. each fixes something different. each also quietly undoes something the others got right.",
       "at CUNY College of Staten Island i work on Span-Aware Mixture of Agents (SAMOA). a span is a stretch of text. instead of picking a whole draft, can we decide which stretches to keep?",
       "i write the code, tests and experiments. one comparison i care about is what changes if we give the same drafts to a system that combines whole answers. did we keep more of the good edits? what did we lose?",
       "you can try a tiny version with a badminton announcement. the hard part starts when both edits touch the same words."
@@ -138,9 +138,9 @@
     "aliases": ["ssh", "why ssh", "why a terminal", "why terminal", "sshfolio", "what is this", "how does this work", "source", "port 22"],
     "body": [
       "i thought it would be funny if you could ssh into my website.",
-      "then i realized i had to figure out where to ssh into my actual server.",
-      "the part i ended up liking was 80 columns. on the web i can put a whole desk next to a menu. shrink the terminal far enough and i have to decide what goes first. the lamp goes before the email address.",
-      "the connection opens a little Go program. each visitor gets their own room. you can run the commands here without getting a shell on my computer."
+      "then i had to figure out how to ssh into my actual server.",
+      "i stayed for the 80 columns. shrink the window and i have to decide what goes first. the lamp goes before the email address.",
+      "port 22 opens a little Go program. each visitor gets their own room. you can make coffee in yours while i’m still grinding beans in mine."
     ],
     "links": [{"text": "read the source", "url": "https://github.com/andymsun/andymsun-portfolio"}],
     "items": ["projects", "home"]

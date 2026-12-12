@@ -10,16 +10,23 @@ import (
 func DeskImage() image.Image {
 	p := drawDesk(56, 42)
 	img := image.NewRGBA(image.Rect(0, 0, len(p[0]), len(p)))
+	p.paint(img, 0, 0)
+	return img
+}
+
+func (p bitmap) paint(img *image.RGBA, ox, oy int) {
 	for y, row := range p {
 		for x, cell := range row {
+			if cell == ' ' {
+				continue
+			}
 			value, err := strconv.ParseUint(paints[cell].rgb[1:], 16, 24)
 			if err != nil {
 				panic(err)
 			}
-			img.SetRGBA(x, y, color.RGBA{uint8(value >> 16), uint8(value >> 8), uint8(value), 255})
+			img.SetRGBA(x+ox, y+oy, color.RGBA{uint8(value >> 16), uint8(value >> 8), uint8(value), 255})
 		}
 	}
-	return img
 }
 
 // Snap the window, skyline and desk to the available cells. Small objects

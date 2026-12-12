@@ -50,7 +50,13 @@ function section(p) {
       .join('')
   if (p.links)
     extra += `<div class="links">${p.links.map((l) => `<div>${link(l)}${l.text === email ? copy(email, 'copy email') : ''}</div>`).join('')}</div>`
+  const illustrated = ['projects', 'about', 'why', 'contact', 'research'].includes(p.id)
+  const art =
+    p.id === 'projects'
+      ? '<a class="object enhanced" href="#when2eat" aria-label="open when2eat" tabindex="-1"></a>'
+      : '<div class="object enhanced" aria-hidden="true"></div>'
   return `<section ${attrs}>
+    ${illustrated ? art : ''}
     <div class="prose">
       <h2 tabindex="-1">${head}</h2>
       ${p.id === 'resume' ? '<button class="print enhanced">print / save pdf</button>' : ''}
@@ -105,7 +111,7 @@ const html = `<!doctype html>
         <img width="56" height="42" src="web/desk.png" alt="The 56-column Chicago desk from SSH">
         <div>
           <h3>${escape(pages.home.title)}<i class="cursor" aria-hidden="true"></i></h3>
-          <p>${pages.home.body.slice(0,2).map(escape).join('<br>')}</p>
+          <p>${pages.home.body.slice(0, 2).map(escape).join('<br>')}</p>
           <p>${escape(pages.home.body[2])}</p>
           <nav aria-label="Open a page"></nav>
         </div>
