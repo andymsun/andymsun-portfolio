@@ -1,0 +1,256 @@
+package home
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+type courtBoard struct {
+	Queue   [8]int
+	Playing [2][4]int
+	You     int
+}
+
+type courts struct {
+	courtBoard
+	selected int
+	history  []int
+}
+
+func (b *courts) key(k string) bool {
+	switch k {
+	case "left", "right", "h", "l":
+		b.selected = 1 - b.selected
+	case "1":
+		b.selected = 0
+	case "2":
+		b.selected = 1
+	case "enter", " ":
+		team := b.Playing[b.selected]
+		b.Playing[b.selected] = [4]int(b.Queue[:4])
+		copy(b.Queue[:4], b.Queue[4:])
+		copy(b.Queue[4:], team[:])
+		b.history = append(b.history, b.selected)
+	case "u":
+		n := len(b.history)
+		if n == 0 {
+			return true
+		}
+		b.selected, b.history = b.history[n-1], b.history[:n-1]
+		team := b.Playing[b.selected]
+		b.Playing[b.selected] = [4]int(b.Queue[4:])
+		copy(b.Queue[4:], b.Queue[:4])
+		copy(b.Queue[:4], team[:])
+	case "r":
+		*b = courts{courtBoard: samples.Courts}
+	default:
+		return false
+	}
+	return true
+}
+
+func (b *courts) view(c *palette, w, h int) view {
+	number := func(n int) string {
+		if n == b.You {
+			return c.pick + "you" + c.ink
+		}
+		return fmt.Sprintf(" %02d", n)
+	}
+	var lines []string
+	if h >= 14 {
+		lines = append(lines, c.accent+"open gym"+c.muted+"   sample night · doubles")
+		if w >= 54 && h >= 17 {
+			lines = append(lines, wrap(pages["courts"].Body[0], w)...)
+		}
+		lines = append(lines, "")
+	}
+	note := "one group ahead of you. finish two games to play."
+	if pos := slices.Index(b.Queue[:], b.You); pos >= 0 && pos < 4 {
+		note = "you’re up next, whichever court finishes first."
+	}
+	for i, team := range b.Playing {
+		label := fmt.Sprintf("  court %d ", i+1)
+		if i == b.selected {
+			label = c.green + "›" + label[1:] + c.ink
+		}
+		if w < 26 {
+			label = strings.Replace(label, "court ", "", 1)
+		}
+		lines = append(lines, label+number(team[0])+number(team[2])+" │"+number(team[1])+number(team[3]))
+		if slices.Contains(team[:], b.You) {
+			note = fmt.Sprintf("you’re on court %d. have a good game.", i+1)
+		}
+	}
+	if h >= 10 {
+		lines = append(lines, "")
+	}
+	var waiting []string
+	for i, n := range b.Queue {
+		if i == 4 {
+			waiting = append(waiting, "·")
+		}
+		waiting = append(waiting, number(n))
+	}
+	if h >= 6 {
+		lines = append(lines, wrap("waiting  "+strings.Join(waiting, " "), w)...)
+	}
+	if h >= 10 {
+		lines = append(lines, "")
+	}
+	lines = append(lines, c.green+fmt.Sprintf("↵ finish court %d", b.selected+1))
+	lines = append(lines, wrap(note, w)...)
+	hint := "← → pick court   enter finish   u undo   r reset   n notes   esc back"
+	if w < 69 {
+		hint = "←→ court  ↵ finish  u undo  r reset  esc"
+	}
+	if w < 41 {
+		hint = "←→  ↵  u undo  esc"
+	}
+	return view{lines: lines, footer: hint}
+}
+
+type sampleResponse struct {
+	Answer, Citation *string
+	Repeal           bool
+}
+
+func inspect(code string) string {
+	record := samples.Lawvics.Changes[code]
+	if record.Answer != nil && *record.Answer == "" {
+		return "the answer field is empty."
+	}
+	if record.Citation != nil && *record.Citation != "TEST "+code {
+		return "expected TEST " + code + ", got “" + *record.Citation + "”."
+	}
+	if record.Repeal {
+		return "possible repeal. somebody needs to check the source."
+	}
+	return ""
+}
+
+type audit struct {
+	states      []string
+	at, checked int
+}
+
+func newAudit() *audit {
+	a := &audit{}
+	for _, row := range samples.Lawvics.Tiles {
+		for _, code := range strings.Fields(row) {
+			if code != ".." {
+				a.states = append(a.states, code)
+			}
+		}
+	}
+	return a
+}
+
+func (a *audit) review() {
+	for i := 1; i <= a.checked; i++ {
+		n := (a.at + i) % a.checked
+		if inspect(a.states[n]) != "" {
+			a.at = n
+			return
+		}
+	}
+}
+
+func (a *audit) key(k string) bool {
+	n := len(a.states)
+	switch k {
+	case "left", "h":
+		a.at = (a.at + n - 1) % n
+	case "right", "l":
+		a.at = (a.at + 1) % n
+	case "enter", " ":
+		if a.checked == n {
+			a.review()
+			break
+		}
+		a.at = a.checked
+		a.checked = min(n, a.checked+10)
+		for i := a.at; i < a.checked; i++ {
+			if inspect(a.states[i]) != "" {
+				a.at = i
+				break
+			}
+		}
+	case "f":
+		a.review()
+	case "r":
+		a.at, a.checked = 0, 0
+	default:
+		return false
+	}
+	return true
+}
+
+func (a *audit) view(c *palette, w, h int) view {
+	held := 0
+	for _, code := range a.states[:a.checked] {
+		if inspect(code) != "" {
+			held++
+		}
+	}
+	var lines []string
+	if h >= 10 {
+		lines = append(lines, c.muted+"synthetic responses · format checks only")
+		if h >= 17 {
+			lines = append(lines, "")
+		}
+	}
+	lines = append(lines, c.accent+fmt.Sprintf("%d/50 checked · %d flagged", a.checked, held))
+	if w >= 48 && h >= 15 {
+		i := 0
+		for _, row := range samples.Lawvics.Tiles {
+			line := ""
+			for _, code := range strings.Fields(row) {
+				if code == ".." {
+					line += "    "
+					continue
+				}
+				mark, ink := "·", c.muted
+				if i < a.checked {
+					mark, ink = "✓", c.green
+					if inspect(code) != "" {
+						mark, ink = "!", c.accent
+					}
+				}
+				if i == a.at {
+					ink = c.pick
+					if c.pick == "" {
+						mark = ">"
+					}
+				}
+				line += ink + mark + code + c.ink + " "
+				i++
+			}
+			lines = append(lines, line)
+		}
+	}
+	code := a.states[a.at]
+	msg := inspect(code)
+	if a.at >= a.checked {
+		msg = fmt.Sprintf("waiting for batch %d.", a.at/10+1)
+	} else if msg == "" {
+		msg = "fields present. TEST " + code + " matches. that’s all we checked."
+	}
+	action := fmt.Sprintf("↵ check batch %d", a.checked/10+1)
+	if a.checked == len(a.states) {
+		action = "↵ review flags"
+	}
+	if h >= 17 {
+		lines = append(lines, "")
+	}
+	lines = append(lines, c.green+action)
+	lines = append(lines, wrap(code+" · "+msg, w)...)
+	hint := "← → inspect   enter check ten   f next flag   r reset   n notes   esc"
+	if w < 69 {
+		hint = "←→ inspect  ↵ check  f flag  r reset  esc"
+	}
+	if w < 42 {
+		hint = "←→  ↵  f flag  esc"
+	}
+	return view{lines: lines, footer: hint}
+}

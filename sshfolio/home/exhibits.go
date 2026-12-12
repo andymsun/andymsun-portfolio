@@ -13,6 +13,11 @@ import (
 var sampleJSON []byte
 
 var samples struct {
+	Courts  courtBoard
+	Lawvics struct {
+		Tiles   []string
+		Changes map[string]sampleResponse
+	}
 	Dinner struct {
 		People      [6]string
 		Days, Hours [5]string
@@ -37,6 +42,8 @@ type exhibit interface {
 
 func exhibits() map[string]exhibit {
 	return map[string]exhibit{
+		"courts":   &courts{courtBoard: samples.Courts},
+		"lawvics":  newAudit(),
 		"train":    &train{t: cue, cut: "a", divider: 50},
 		"when2eat": newDinner(),
 		"samoa":    &drafts{},

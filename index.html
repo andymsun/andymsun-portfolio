@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="web/exhibits.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
+  <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
   <script defer src="web/commands.js"></script>
   <script defer src="web/home.js"></script>
@@ -278,6 +279,33 @@
       "keep saturday from a and court 4 from b. so far we can use both edits.",
       "now b also changed the day. the two edits overlap. which one stays?"
     ]
+  },
+  "courts": {
+    "queue": [9, 10, 11, 12, 13, 14, 15, 16],
+    "playing": [[1, 2, 3, 4], [5, 6, 7, 8]],
+    "you": 13
+  },
+  "lawvics": {
+    "tiles": [
+      "AK .. .. .. .. .. .. .. .. .. .. ME",
+      ".. .. .. .. .. .. .. .. .. VT NH ..",
+      "WA ID MT ND MN WI MI .. NY MA .. ..",
+      "OR NV WY SD IA IL IN OH PA NJ CT RI",
+      "CA UT CO NE MO KY WV VA MD DE .. ..",
+      ".. AZ NM KS AR TN NC SC .. .. .. ..",
+      ".. .. TX OK LA MS AL GA .. .. .. ..",
+      "HI .. .. .. .. .. .. .. FL .. .. .."
+    ],
+    "changes": {
+      "MT": {"citation": "missing"},
+      "MA": {"repeal": true},
+      "IL": {"answer": ""},
+      "IN": {"citation": "TEST WI"},
+      "CA": {"repeal": true},
+      "DE": {"citation": "pending"},
+      "TN": {"answer": ""},
+      "GA": {"repeal": true}
+    }
   }
 }</script>
 </body>

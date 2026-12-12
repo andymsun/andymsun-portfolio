@@ -238,7 +238,7 @@
     if (
       ['Enter', ' '].includes(k) &&
       e.target.closest('a,button,summary') &&
-      !e.target.hasAttribute('data-slot')
+      !e.target.matches('[data-slot],.tiles button')
     )
       return
     if (active?.key(k, e)) {

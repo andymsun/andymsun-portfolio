@@ -75,6 +75,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="web/exhibits.css">
   <script defer src="web/room.js"></script>
   <script defer src="web/exhibits.js"></script>
+  <script defer src="web/boards.js"></script>
   <script defer src="web/train.js"></script>
   <script defer src="web/commands.js"></script>
   <script defer src="web/home.js"></script>
