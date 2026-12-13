@@ -1,13 +1,14 @@
 package app
 
-// Everything the agent "knows". Keep in step with app.js on the web side.
+// Public portfolio content, refreshed November 11, 2026.
 
 const SSHCommand = "ssh ssh.andymsun.com"
 
 var About = []string{
-	"Andy is a third-year at the University of Chicago studying computer science and computational & applied mathematics (class of 2028). Odyssey, First Phoenix, and QuestBridge scholar. From Flushing, Queens.",
-	"The through-line is human–computer interaction: making capable systems usable by people who did not build them. Lately that means interfaces for language models that are not a chat box, evaluation work where the uncertainty stays on the page, and terminal software like the one you are talking to.",
-	"Right now: software engineering intern at KindEd (K–12 portals), undergraduate researcher at CUNY College of Staten Island (Span-Aware Mixture of Agents, on H200/A100/V100s), and prompt engineer on contract at Scale AI (finding where pre-release models fail). Before that: TipTop, LawBandit, CareLumi. /experience has all of it.",
+	"hey, i’m andy. i’m from queens and i study cs and applied math at uchicago.",
+	"i play badminton and help run the club. i also work on the board we use at open gym.",
+	"when i’m waiting to play, i want to glance up and see which court to walk to and who i’m playing with. that’s the part of human-computer interaction i like working on.",
+	"outside of that, i like making music, taking photos and making coffee.",
 }
 
 type Project struct {
@@ -15,7 +16,7 @@ type Project struct {
 	Lines  int
 	Name   string
 	Year   string
-	Status string // shipped, active, wip, paused, abandoned, done
+	Status string // shipped, live, in use, wip, paused, abandoned, done
 	Blurb  string
 	Body   string
 	Stack  []string
@@ -23,59 +24,87 @@ type Project struct {
 }
 
 var Projects = []Project{
+	{File: "projects/when2eat.md", Lines: 15, Name: "When2eat", Year: "2026", Status: "live",
+		Blurb: "find a night everyone’s free",
+		Body:  "i wanted to find a time for six of us to get dinner without sending another “what about thursday?” you can see who’s free at each time, suggest a restaurant and pick a reservation without losing the earlier votes.",
+		Stack: []string{"JavaScript", "Cloudflare Pages", "D1", "Python", "Flask", "SQLite"},
+		Links: [][2]string{{"web", "eat.andymsun.com"}}},
+	{File: "projects/andy-code.md", Lines: 15, Name: "Andy Code", Year: "2026", Status: "in use",
+		Blurb: "an agent harness i live in",
+		Body:  "i named the models after coffee. the one i use to write code runs in my terminal and on macOS. i can switch models, check how much context i have left and ask for a second opinion on a change.",
+		Stack: []string{"Python", "macOS"}},
+	{File: "projects/compass.md", Lines: 15, Name: "Paritii Compass", Year: "2026", Status: "done",
+		Blurb: "find campus resources and request help",
+		Body:  "we built this at Code for Good in brooklyn. students can look for opportunities and ask an advisor for help. i worked on the React interface and FastAPI backend, including sign-in and an optional voice interface.",
+		Stack: []string{"React", "TypeScript", "FastAPI", "Python", "Firebase", "SQLite"}},
+	{File: "projects/backlight.md", Lines: 15, Name: "Backlight", Year: "2026", Status: "in use",
+		Blurb: "desk lights that follow my screen and music",
+		Body:  "i wanted the lights behind my desk to pick up the colors on my screen. i made a mac menu bar app that controls a USB light strip. it can also follow music or use the colors from an album cover.",
+		Stack: []string{"Swift", "Python", "ScreenCaptureKit", "WKWebView", "USB HID"}},
+	{File: "projects/cua.md", Lines: 15, Name: "CUA / Andy Barista", Year: "2026", Status: "wip",
+		Blurb: "a second cursor for my mac",
+		Body:  "i wanted to keep using my mouse while an agent worked in another window. the mac app gives it a separate pointer. it can show me where to click or ask to do it for me.",
+		Stack: []string{"Swift", "Node.js", "MCP", "Playwright", "Accessibility", "ScreenCaptureKit"},
+		Links: [][2]string{{"source", "github.com/andymsun/cua-bridge"}}},
+	{File: "projects/samoa.md", Lines: 15, Name: "SAMOA", Year: "2026", Status: "wip",
+		Blurb: "merge edits from multiple models",
+		Body:  "one model fixes the day in an announcement. another fixes the court. how do i keep both edits? at CUNY College of Staten Island i write experiments comparing edits to individual spans of text with combining whole answers.",
+		Stack: []string{"Python", "LLM evaluation", "multi-agent systems"}},
 	{File: "projects/lawvics.md", Lines: 31, Name: "Lawvics", Year: "2026", Status: "shipped",
-		Blurb: "One legal question, answered across all 50 states.",
-		Body:  "Built in under 48 hours; finalist at the UChicago Vibe Coding Hackathon. One agent turns a question into fifty jurisdiction-specific searches and runs them in five batches. A second agent audits every result: schema checks, citation format, and a flag for statutes that may have been repealed. A D3 map colors each state as its answer lands.",
+		Blurb: "500,000 Statutes. 50 States. In under 5 Minutes.",
+		Body:  "i built Lawvics for a hackathon at uchicago. it searches each state separately, checks the citations and flags laws that might have been repealed. the map fills in as the results come back.",
 		Stack: []string{"Next.js 16", "React 19", "TypeScript", "Vercel AI SDK", "Zod", "Zustand", "D3"},
 		Links: [][2]string{{"source", "github.com/andymsun/lawvics"}, {"demo", "lawvics.vercel.app"}}},
-	{File: "projects/rivendell.md", Lines: 22, Name: "Rivendell", Year: "2026", Status: "shipped",
-		Blurb: "A live 3D map of everything moving around the planet.",
-		Body:  "8,000+ satellites, 6,000+ flights, and 500+ vessels drawn on Google's photorealistic 3D tiles, fed from several live sources at once. The hard parts were on the client: thousands of moving objects at 60 fps and a scene that stays readable at every zoom level.",
+	{File: "projects/rivendell.md", Lines: 22, Name: "Rivendell", Year: "2026", Status: "paused",
+		Blurb: "track planes, ships and satellites",
+		Body:  "i put flights, ships and satellites on a globe. then i tried following a single plane. i spent a lot of time figuring out what to hide as you zoom out.",
 		Stack: []string{"Next.js", "TypeScript", "React", "Three.js", "Google 3D Tiles"}},
-	{File: "projects/sshfolio.md", Lines: 27, Name: "sshfolio", Year: "2026", Status: "active",
-		Blurb: "This program. You are inside it.",
-		Body:  "A Go SSH server that gives every connection a program instead of a shell: this prompt, these slash commands, this spinner. No account, nothing to install, Ctrl-C twice to leave. Runs on a small VPS whose real sshd was moved off port 22 so visitors get the app. andymsun.com is the same thing with more pixels.",
+	{File: "projects/sshfolio.md", Lines: 27, Name: "sshfolio", Year: "2026", Status: "live",
+		Blurb: "the terminal you’re using right now",
+		Body:  "i thought it would be funny if you could ssh into my website. then i had to figure out how to ssh into my actual server. i moved my login to another port. yours opens this Go program.",
 		Stack: []string{"Go", "bubbletea", "wish", "lipgloss"},
 		Links: [][2]string{{"source", "github.com/andymsun/andymsun-portfolio"}, {"web", "andymsun.com"}}},
-	{File: "projects/psiren.md", Lines: 24, Name: "pSiren", Year: "2025 –", Status: "wip",
-		Blurb: "Take a finished song apart and rebuild it with different voices.",
-		Body:  "A music workspace for one person who wants the reach of a band. Separates a recording into vocal, instruments, and room, converts the lead with a voice model, and remixes over the original accompaniment, on an Apple Silicon laptop. In progress: per-instrument separation and instrument swaps that keep the notes and change the timbre.",
+	{File: "projects/psiren.md", Lines: 24, Name: "pSiren", Year: "2026 –", Status: "wip",
+		Blurb: "swap the vocals in a song",
+		Body:  "i wanted to change who’s singing without changing the rest of the song. separating the vocals also pulls out bits of the room and the instruments. i’m still working on instrument swaps.",
 		Stack: []string{"Python", "PyTorch (MPS)", "Mel-Band Roformer", "RVC"}},
-	{File: "projects/badminton.md", Lines: 12, Name: "UChicago Badminton", Year: "2025 –", Status: "active",
-		Blurb: "Club website and a live play board for open gym.",
-		Body:  "Logistics officer for a 100+ member club: dues, registrations, suppliers, a regional tournament, and the board that shows who is on which court. The improvements come from being at every open gym and watching where people get stuck.",
-		Stack: []string{"a website", "a whiteboard, digitized"}},
+	{File: "projects/badminton.md", Lines: 12, Name: "UChicago Badminton", Year: "2026 –", Status: "live",
+		Blurb: "see who’s up next at open gym",
+		Body:  "i work on the club website and the board that shows who’s playing next. i get to see what’s confusing every time we play.",
+		Stack: []string{"Node.js", "Keycloak", "Docker", "GitHub Actions"},
+		Links: [][2]string{{"web", "badminton.rso.uchicago.edu"}}},
 	{File: "projects/spore-in-space.md", Lines: 19, Name: "Spore in Space", Year: "2026", Status: "shipped",
-		Blurb: "A browser roguelite about moss spores surviving 283 days outside the ISS.",
-		Body:  "Final project for a biology course: a small roguelite that dramatises a 2025 iScience study of moss spores exposed on the outside of the space station, with an in-game 'About the science' panel that cites the paper.",
-		Stack: []string{"TypeScript", "Canvas", "one iScience paper"}},
+		Blurb: "survive 283 days in orbit as a moss spore",
+		Body:  "for my biology final i made a browser game where you’re a moss spore. the 283 days come from a study of spores that spent that long outside the international space station.",
+		Stack: []string{"HTML", "CSS", "JavaScript", "Cloudflare Pages"},
+		Links: [][2]string{{"play", "283days.pages.dev"}}},
 	{File: "projects/imc-prosperity.md", Lines: 16, Name: "IMC Prosperity 4", Year: "2026", Status: "done",
-		Blurb: "Algorithmic trading competition: a local backtester and round-by-round strategies.",
-		Body:  "Built a local backtesting environment and market-making and mean-reversion strategies in Python for IMC's Prosperity 4, April 2026.",
+		Blurb: "replay trades after each round",
+		Body:  "after each round i had a list of trades i wished i’d made. i wrote a python backtester to see how they would’ve gone.",
 		Stack: []string{"Python", "NumPy", "Pandas"}},
 	{File: "projects/cupboard-companion.md", Lines: 18, Name: "Cupboard Companion", Year: "2026", Status: "shipped",
-		Blurb: "A pantry, grocery, and meal-plan hub that recognises what is in the photo.",
-		Body:  "Recognises items and meals from photos, deducts stock as you cook, saves recipes, and places delivery orders. Built for the AI Integration Program, winter 2026.",
-		Stack: []string{"Next.js", "TypeScript", "a vision model"}},
+		Blurb: "track groceries from a photo",
+		Body:  "if i save a recipe that calls for two eggs, i still have two eggs. if i cook it, i don’t. this app recognizes groceries in a photo and updates the pantry when i cook.",
+		Stack: []string{"JavaScript", "vision models", "GitHub Pages"}},
 	{File: "projects/sophisticated-style.md", Lines: 21, Name: "sophisticated.style", Year: "2026", Status: "paused",
-		Blurb: "A design-contract framework for AI-generated interfaces.",
-		Body:  "A multi-page concept canvas and a DESIGN.md compiler: tune density, type scale, and radius visually, and it emits a markdown design contract an agent can follow. Paused while the idea settles.",
+		Blurb: "try out type and spacing",
+		Body:  "how much tighter is “a little tighter”? i made a canvas where i can adjust the type and spacing and export those choices as a DESIGN.md.",
 		Stack: []string{"TypeScript", "React", "a compiler for taste"}},
 	{File: "projects/spatial-creator-suite.md", Lines: 14, Name: "Spatial Creator Suite", Year: "2026", Status: "paused",
-		Blurb: "A two-module spatial creation app for XREAL One Pro, specified but not built.",
-		Body:  "An offline 3D audio mixing stage and a floating photo darkroom sharing one gesture engine, designed for the XREAL One Pro. Shelved at the design stage; the spec is the artefact.",
+		Blurb: "a darkroom and mixing desk for XREAL glasses",
+		Body:  "i designed a photo darkroom and an audio mixing stage for XREAL glasses. i got as far as figuring out how the same gestures could work in both.",
 		Stack: []string{"design", "XREAL", "a gesture engine on paper"}},
-	{File: "projects/tapdance.md", Lines: 17, Name: "TapDance", Year: "2025 –", Status: "wip",
-		Blurb: "A typing-test site with ten-plus custom test modes, inspired by monkeytype.",
-		Body:  "A highly customisable suite of typing tests, started as a static practice site (55 commits) and growing into TapDance. Andy types fast on his own layout, so the tests had to be stranger than the usual.",
-		Stack: []string{"TypeScript", "static site", "a keyboard layout of his own"}},
+	{File: "projects/tapdance.md", Lines: 17, Name: "TapDance", Year: "2025 –", Status: "paused",
+		Blurb: "practice typing on my keyboard layout",
+		Body:  "i wanted to practice typing on my keyboard layout. i ended up making a few different ways to practice.",
+		Stack: []string{"JavaScript", "HTML", "CSS"}},
 	{File: "projects/betelgeuse.md", Lines: 13, Name: "Betelgeuse", Year: "2026", Status: "abandoned",
-		Blurb: "A modular native web browser. It did not survive the quarter.",
-		Body:  "A native Slint and Dioxus UI layer that skipped JavaScript DOM rendering for the browser chrome. Abandoned in March 2026, which is the honest word; the idea was bigger than the term.",
+		Blurb: "an unfinished browser in rust",
+		Body:  "i tried building a browser interface in rust with Slint and Dioxus. i stopped in march.",
 		Stack: []string{"Rust", "Slint", "Dioxus"}},
 	{File: "projects/sprout.md", Lines: 11, Name: "Sprout", Year: "2023 – 2024", Status: "done",
-		Blurb: "A business plan for a localized tutoring startup, written in high school.",
-		Body:  "Executive summary, products, operations, marketing, and projections for a tutoring startup, co-written with a five-person high-school team.",
+		Blurb: "a high school plan for a tutoring service",
+		Body:  "five of us wrote this in high school. we worked out what a local tutoring service would offer, how we’d run it and what it would cost.",
 		Stack: []string{"a plan", "a team of five"}},
 }
 
@@ -86,18 +115,22 @@ var Glyphs = []string{"·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "�
 // Now is /now: a process table. PIDs are arbitrary but stable; status is honest.
 type Proc struct{ PID, Status, Tag, What, Note string }
 
+// Charta Health, JPMorganChase, CUNY CSI, When2eat, Andy Code and badminton.
+var startupPIDs = []string{"0610", "0620", "0301", "0630", "0631", "0090"}
+
 var Now = []Proc{
-	{"0214", "running", "job", "KindEd", "SWE intern · Django Channels, WebSockets, Redis · 2026 –"},
-	{"0301", "running", "research", "CUNY CSI", "researcher · Span-Aware Mixture of Agents · 2026 –"},
-	{"0188", "running", "contract", "Scale AI", "prompt engineer · red-teaming pre-release LLMs · 2025 –"},
-	{"0333", "running", "cohort", "Financial Markets", "3-year quant finance cohort, Booth coursework · 2025 –"},
-	{"0090", "daily", "life", "badminton", "logistics officer · every open gym · 2025 –"},
-	{"0546", "active", "oss", "sshfolio", "this program · 2026"},
-	{"0402", "active", "side", "pSiren", "take a song apart, rebuild it · 2025 –"},
-	{"0410", "active", "cert", "Google Data Analytics", "in progress · 2025 –"},
-	{"0290", "stopped", "job", "TipTop Technologies", "SWE intern (Metcalf) · summer 2026"},
-	{"0250", "stopped", "job", "LawBandit", "SWE intern · spring 2026"},
-	{"0116", "stopped", "job", "CareLumi", "SWE intern · fall 2025"},
+	{"0610", "running", "job", "Charta Health", "Forward Deployed Engineer Intern"},
+	{"0214", "running", "job", "KindEd", "software engineering intern · 2026 –"},
+	{"0620", "incoming", "job", "JPMorganChase", "SWE intern · summer 2027"},
+	{"0301", "running", "research", "CUNY CSI", "span-aware mixture of agents"},
+	{"0333", "running", "cohort", "Financial Markets", "Booth coursework · 2025 –"},
+	{"0630", "live", "project", "When2eat", "so… does thursday work?"},
+	{"0631", "in use", "project", "Andy Code", "an agent harness i live in"},
+	{"0640", "in use", "project", "Backlight", "ambient lighting for mac"},
+	{"0650", "wip", "project", "CUA / Andy Barista", "desktop companion"},
+	{"0546", "live", "project", "sshfolio", "this terminal"},
+	{"0402", "wip", "project", "pSiren", "separating vocals and instruments"},
+	{"0090", "daily", "life", "badminton", "badminton! badminton!"},
 }
 
 // Experience is the full log: every job, research post, cohort, program,
@@ -108,13 +141,15 @@ type Experience struct {
 
 var Experiences = []Experience{
 	// jobs
-	{"job", "TipTop Technologies", "software engineering intern (Metcalf)", "2026-06", "2026-08", "iOS Live Activity and Dynamic Island through a Swift Capacitor plugin; a CSS-token theming engine (light, dark, OLED, skins) raised to WCAG AA; fixed a navigation crash by lifting session state."},
-	{"job", "KindEd", "software engineering intern", "2026-03", "", "real-time collaboration on Django Channels, WebSockets, and Redis; multi-tenant portals with role-scoped access and invite onboarding; closed a cross-tenant data leak with origin validation and object-level scoping."},
+	{"job", "JPMorganChase", "incoming software engineer program intern", "2027-06", "2027-08", "New York Metro · summer 2027."},
+	{"job", "Charta Health", "Forward Deployed Engineer Intern", "2026-10", "", "started October 7, 2026."},
+	{"job", "TipTop Technologies", "software engineering intern", "2026-06", "2026-08", "developed native iOS features, interface theming, and accessibility improvements in Swift and TypeScript. Built Live Activity and Dynamic Island support and fixed bugs affecting session continuity and navigation."},
+	{"job", "KindEd", "software engineering intern", "2026-03", "", "develop classroom experiences, role-based portals, and reporting tools across a K–12 education platform. Built real-time collaboration with Django Channels, WebSockets, and Redis, and fixed access-control bugs affecting data isolation."},
 	{"job", "LawBandit", "software engineering intern", "2026-03", "2026-05", "a library of 25+ modular UI components standardising the front end of a legal AI adoption manual."},
-	{"job", "Scale AI", "prompt engineer (contract)", "2025-05", "", "red-team pre-release LLMs, 50+ critical model failures catalogued; synthetic-data pipelines feeding fine-tuning; trained and evaluated contractors across four teams."},
+	{"job", "Scale AI", "prompt engineer (contract)", "2025-05", "ended", "evaluated pre-release language models, documented failures and trained contributors across four teams."},
 	{"job", "CareLumi", "software engineering intern", "2025-09", "2025-12", "fine-tuned domain LLMs behind a multi-agent clinical documentation system; production AWS infrastructure (S3, EC2, Cognito, Neptune) for pilot deployments; real pilot data in the evaluation pipeline."},
 	// research
-	{"research", "CUNY College of Staten Island", "undergraduate researcher, advised by Prof. Yumei Huo and Prof. Tianxiao Zhang", "2026-05", "", "Span-Aware Mixture of Agents: layered multi-agent aggregation extended to span-level selection. Owns the code, tests, ablations against the MoA baseline, and the literature review. Runs on H200, A100, V100."},
+	{"research", "CUNY College of Staten Island", "undergraduate researcher, advised by Prof. Yumei Huo and Prof. Tianxiao Zhang", "2026-05", "", "Span-Aware Mixture of Agents: extending layered multi-agent aggregation to span-level selection. Develop code, tests, experiments, and manuscript material for document revision and model-output aggregation. Evaluation validity and performance conclusions remain unresolved."},
 	// leadership and cohorts
 	{"lead", "Financial Markets Program", "selected cohort member", "2025-07", "", "selective three-year quantitative finance program with coursework at Chicago Booth, weekly workshops, employer visits."},
 	{"lead", "UChicago Badminton Club", "logistics officer", "2025-04", "", "dues, registrations, suppliers, inventory, an annual regional tournament for 100+ members; the club site and live play board."},
@@ -126,7 +161,6 @@ var Experiences = []Experience{
 	{"program", "AI Integration Program", "UChicago", "2026-01", "2026-03", "winter 2026."},
 	{"program", "Succeeding in the Entrepreneurial Workplace", "UChicago, advanced cohort", "2026-01", "2026-03", "winter 2026."},
 	{"program", "Berlin & Frankfurt STEM & Startups Trek", "UChicago", "2025-12", "2025-12", "a week of German startups and research institutes."},
-	{"program", "Google Data Analytics Professional Certificate", "Coursera", "2025-06", "", "in progress."},
 	// honors
 	{"honor", "Odyssey Scholar · First Phoenix Scholar · QuestBridge Scholar", "UChicago", "2024-09", "", "first-generation, low-income scholarships; QuestBridge National College Match, December 2023."},
 	{"honor", "Financial Markets Scholar · TEBL Scholar", "UChicago", "2024-09", "", "with the cohorts above."},
@@ -161,6 +195,7 @@ var Commands = []Command{
 	{"/status", "account and session", "session"},
 	{"/cost", "what this session cost", "session"},
 	{"/clear", "clear the screen", "session"},
+	{"/replay", "replay the intro", "session"},
 	{"/exit", "leave", "session"},
 	{"/agents", "the roster", "tools"},
 	{"/mcp", "connected servers", "tools"},
@@ -172,6 +207,7 @@ var Commands = []Command{
 	{"/inbox", "what visitors said (owner)", "tools"},
 	{"/help", "this list", "tools"},
 	{"/coffee", "brew one", "fun"},
+	{"/pet", "say hi to espresso", "fun"},
 	{"/badminton", "one rally", "fun"},
 	{"/matrix", "you know", "fun"},
 	{"/fortune", "a small truth", "fun"},

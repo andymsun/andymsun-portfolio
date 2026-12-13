@@ -173,45 +173,20 @@ func sayPlain(t string) step { return step{kind: stSay, text: t, cps: 600, style
 
 func anim(name string, ms int) step { return step{kind: stAnim, text: name, ms: ms} }
 
-var cupFill = []string{" ▗▟█████▙▖  ", " ▐░░░░░░░▌▙ ", " ▝▜░░░░░▛▘▛ ", "  ▀▀▀▀▀▀▀   "}
-
 func (m *Model) renderAnim(name string, ms, total int) string {
 	st := m.st
-	f := float64(ms) / float64(total)
-	if f > 1 {
-		f = 1
-	}
 	switch name {
+	case "pet":
+		pose, _ := m.touch.reaction(time.Now())
+		return m.cup(pose)
 	case "brew":
-		// pour: the two middle rows fill left to right, then steam.
-		rows := []string{cupFill[0], cupFill[1], cupFill[2], cupFill[3]}
-		fillCols := int(f * 8)
-		for i := 1; i <= 2; i++ {
-			r := []rune(rows[i])
-			n := 0
-			for j := range r {
-				if r[j] == '░' {
-					if n < fillCols {
-						r[j] = '█'
-					}
-					n++
-				}
-			}
-			rows[i] = string(r)
-		}
-		steam := "            "
-		if f > 0.85 {
-			steam = cupSteam[(ms/200)%2]
-		}
-		out := st.Dim.Render(steam)
-		for _, r := range rows {
-			out += "\n" + st.Clay.Render(r)
-		}
-		label := fmt.Sprintf("pouring… %3d%%", int(f*100))
-		if f >= 1 {
+		pose := espressoPose{steam: []string{"     ╎", "     ┃", "     ╽"}[(ms/120)%3], empty: max(0, 3-ms*5/total)}
+		label := fmt.Sprintf("pouring… %3d%%", min(100, ms*125/total))
+		if ms*5 >= total*4 {
+			pose = espressoPose{steam: "     ⡜"}
 			label = "brewed."
 		}
-		return lipgloss.JoinHorizontal(lipgloss.Center, out, "   ", st.Dim.Render(label))
+		return lipgloss.JoinHorizontal(lipgloss.Center, m.cup(pose), "   ", st.Dim.Render(label))
 	case "rally":
 		w := m.textWidth() - 26 // room for the score on the same line
 		if w < 20 {
@@ -302,16 +277,7 @@ func (m *Model) renderEgg(kind string) (string, bool) {
 			st.Clay.Render("\tdeleted:    free_time.md") + "\n\n" +
 			st.Dim.Render("no changes added to commit (use \"/coffee\" to continue)"), true
 	case "neofetch":
-		cup := cupFrame(time.Now())
-		var logo string
-		for i, l := range cup {
-			if i == 0 {
-				logo += st.Dim.Render(l)
-			} else {
-				logo += "\n" + st.Clay.Render(l)
-			}
-		}
-		logo += "\n" + strings.Repeat(" ", 12)
+		logo := m.cup(idleEspresso(time.Now()))
 		k := func(s string) string { return st.Clay.Render(s + ": ") }
 		term := m.sess.Term
 		if term == "" {
@@ -359,10 +325,7 @@ func (m *Model) renderEgg(kind string) (string, bool) {
 		return st.Fg.Render(fmt.Sprintf("up %s · %d sessions since boot · %d all time · load: one cup",
 			humanDuration(time.Since(serverStart)), atomic.LoadInt64(&visitsBoot), atomic.LoadInt64(&visitsAll))), true
 	case "context":
-		lines := 0
-		for _, t := range m.transcript {
-			lines += strings.Count(t, "\n") + 1
-		}
+		lines := strings.Count(m.content(), "\n")
 		cap := 200 * m.cups
 		used := lines * 100 / cap
 		if used > 100 {

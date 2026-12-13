@@ -20,26 +20,27 @@ func tick() tea.Cmd {
 }
 
 type Model struct {
-	st            *ui.Styles
-	r             *lipgloss.Renderer
-	p             Persona
-	sess          Session
-	cups          int
-	effort        string
-	ask           bool
-	pendingRating string // set after a rating, while we wait for an optional comment
-	pick          *picker
-	quietStatus   bool
-	awaitComment  bool
-	cmdCount      int
-	tabs          []tabState
-	active        int
-	party         bool
-	lastKey       time.Time
-	nudged        bool
-	keys          []string // recent key names, for the konami code
-	width, height int
-	ready         bool
+	st             *ui.Styles
+	r              *lipgloss.Renderer
+	p              Persona
+	sess           Session
+	cups           int
+	effort         string
+	ask            bool
+	pendingRating  string // set after a rating, while we wait for an optional comment
+	pick           *picker
+	quietStatus    bool
+	awaitComment   bool
+	cmdCount       int
+	tabs           []tabState
+	active         int
+	party          bool
+	pose           espressoPose
+	touch          espressoTouch
+	cupTop, petTop int
+	keys           []string // recent key names, for the konami code
+	width, height  int
+	ready          bool
 
 	vp         viewport.Model
 	in         textinput.Model
@@ -71,7 +72,8 @@ func NewModel(r *lipgloss.Renderer, w, h int, sess Session) Model {
 	in.Prompt = ""
 	in.CharLimit = 200
 	in.Cursor.Style = st.Clay
-	m := Model{st: st, r: r, p: p, sess: sess, cups: 2, effort: "medium", width: w, height: h, in: in, booting: true, started: time.Now(), lastKey: time.Now(), histIdx: -1}
+	in.PlaceholderStyle = st.Dim
+	m := Model{st: st, r: r, p: p, sess: sess, cups: 2, effort: "medium", width: w, height: h, in: in, booting: true, started: time.Now(), histIdx: -1}
 	m.queue = bootSteps()
 	m.tabs = []tabState{{}} // the active tab's state lives on the model; this is its slot
 	if w > 0 && h > 0 {     // over ssh the size comes from the pty, not a WindowSizeMsg

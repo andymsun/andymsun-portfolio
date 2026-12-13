@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"strings"
+	"time"
+	_ "time/tzdata"
 )
 
 // A step is one unit of the agent's output. Handlers return a list of them
@@ -15,6 +17,7 @@ const (
 	stSay                      // stream text at cps
 	stTool                     // "⏺ Fn(arg)" then "⎿ result"
 	stCard                     // a project card, instantly
+	stWelcome                  // Espresso greets the visitor
 	stRaw                      // a pre-rendered block, instantly
 	stPause                    // wait ms
 	stType                     // type text into the prompt, then submit it
@@ -49,12 +52,33 @@ func typeIn(t string) step          { return step{kind: stType, text: t} }
 
 func randVerb() string { return Verbs[rand.Intn(len(Verbs))] }
 
+var chicago = func() *time.Location {
+	zone, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		panic(err)
+	}
+	return zone
+}()
+
+func greeting(t time.Time) string {
+	switch h := t.In(chicago).Hour(); {
+	case h < 5:
+		return "still up?"
+	case h < 12:
+		return "good morning"
+	case h < 18:
+		return "good afternoon"
+	default:
+		return "good evening"
+	}
+}
+
 // bootSteps is the autoplayed session everyone sees on connect.
 func bootSteps() []step {
-	s := []step{raw("conn"), pause(600), raw("welcome"), pause(700),
-		typeIn("who is andy?"), think(900), say(About[0]), pause(300),
-		typeIn("/now"), think(500), tool("Bash", "ps -o pid,stat,tag,cmd", fmt.Sprintf("%d processes", len(Now))), raw("now"),
-		sayAs("That is the current state. The prompt is yours: /projects reads the work, / lists everything, or ask me something.", "ok"),
+	s := []step{raw("conn"), pause(240), {kind: stWelcome, ms: 740},
+		typeIn("who is andy?"), think(650), say(About[0]), pause(180),
+		typeIn("/now"), think(400), tool("Bash", "ps -o pid,stat,tag,cmd", fmt.Sprintf("%d processes", len(Now))), raw("now-preview"),
+		sayAs("try /projects or ask me something.", "ok"),
 		step{kind: stBootDone}}
 	return s
 }
@@ -75,7 +99,7 @@ func (m *Model) handle(text string) []step {
 		for _, p := range About {
 			s = append(s, say(p))
 		}
-		return append(s, say("For what he is doing right now, /now."))
+		return append(s, say("try /projects for things i’ve made or /experience for my work history."))
 	case "/projects":
 		arg := ""
 		if f := strings.Fields(text); len(f) > 1 {
@@ -201,9 +225,11 @@ func (m *Model) handle(text string) []step {
 		return []step{tool("Bash", "uptime", "1 line"), raw("uptime")}
 	case "/context":
 		return []step{raw("context")}
+	case "/pet":
+		return []step{anim("pet", 1200)}
 	case "/coffee":
 		m.cups++
-		return []step{anim("brew", 2600), sayAs(fmt.Sprintf("☕ Brewed. Context window: %d cups.", m.cups), "ok")}
+		return []step{anim("brew", 2600), sayAs(fmt.Sprintf("brewed · %d cups", m.cups), "ok")}
 	case "/fortune":
 		return []step{tool("Bash", "fortune andy", "1 fortune"), say(Fortunes[rand.Intn(len(Fortunes))])}
 	case "/badminton":
@@ -219,11 +245,19 @@ func (m *Model) handle(text string) []step {
 	case "/cost":
 		secs := int(m.uptime().Seconds())
 		return []step{say(fmt.Sprintf("Session: %ds wall time, ≈ %.1f coffees, $0.00. Andy is a student; this runs on a €5 VPS.", secs, float64(secs)/900+1))}
+	case "/replay":
+		m.transcript = nil
+		m.booting = true
+		return bootSteps()
 	case "/clear":
 		m.transcript = nil
 		return []step{raw("welcome")}
 	case "/exit", "/quit":
-		return []step{sayAs("Bye. andymsun.com has the same thing with more pixels.", "clay"), pause(900), step{kind: stQuit}}
+		bye := "have a good one."
+		if h := time.Now().In(chicago).Hour(); h >= 19 || h < 5 {
+			bye = "good night. thanks for stopping by."
+		}
+		return []step{sayAs(bye, "clay"), pause(900), step{kind: stQuit}}
 	}
 	if strings.HasPrefix(text, "/") {
 		return []step{say(fmt.Sprintf("Unknown command: %s. /help lists the real ones.", text))}
@@ -245,23 +279,43 @@ func chat(text string) []step {
 		return false
 	}
 	th := think(700 + rand.Intn(700))
+	for i := range Projects {
+		p := &Projects[i]
+		name := strings.ToLower(p.Name)
+		slug := strings.TrimSuffix(strings.TrimPrefix(p.File, "projects/"), ".md")
+		if has(append(strings.Split(name, " / "), slug)...) {
+			return []step{th, card(p)}
+		}
+	}
+	if has("jpmorgan", "jpmc", "summer 2027") {
+		return []step{th, say("incoming software engineer program intern at JPMorganChase · summer 2027.")}
+	}
+	for _, e := range Experiences {
+		if has(strings.ToLower(e.Org)) {
+			return []step{th, say(e.Org + " — " + e.Title + ". " + e.Line)}
+		}
+	}
 	switch {
+	case has("who is andy", "about andy"):
+		return []step{th, say(About[0]), say(About[1])}
+	case has("charta"):
+		return []step{th, say("i started at Charta Health in october 2026 as a Forward Deployed Engineer Intern.")}
 	case has("why ssh", "ssh?", "why a terminal", "why terminal"):
-		return []step{th, say("An SSH session is the smallest interface there is: no layout engine, no fonts, no mouse required, a grid of cells. Designing for it forces a decision about what matters. andymsun.com is this same program with more pixels.")}
+		return []step{th, say("i thought it would be funny if you could ssh into my website. then i had to figure out how to ssh into my actual server.")}
 	case has("coffee"):
-		return []step{th, say("Yes. Interests, in order: coffee, coffee, coffee, HCI. He would like you to know the order is a joke, and that it is not.")}
+		return []step{th, say("for a pour over i usually start with 18 g of coffee and 288 g of water.")}
 	case has("sleep"):
-		return []step{th, say("The bio used to say \"a cs major that does not sleep\". It was removed for being too accurate.")}
+		return []step{th, say("i’ll leave the terminal running.")}
 	case has("badminton"):
-		return []step{th, say("Every open gym. Logistics officer for the UChicago club, which mostly means dues, suppliers, and a live board of who is on which court.")}
+		return []step{th, say("i play at uchicago and help run open gym. i also work on the court board.")}
 	case has("hire", "job", "intern", "recruit", "resume", "cv"):
-		return []step{th, say("Good instinct. Email is fastest: andy@andymsun.com. He is a third year, graduating June 2028, and likes teams where he can own a large part of the outcome.")}
+		return []step{th, say("i graduate in june 2028. /experience has my work history. email is easiest, andymsun@uchicago.edu.")}
 	case has("hello", "hi ", "hey", "yo"):
-		return []step{th, say("Hi. I am a small Go program pretending to be a coding agent pretending to be Andy. Try /now.")}
+		return []step{th, say("hey, i’m andy. feel free to look around. /projects is a good place to start.")}
 	case has("who are you", "what are you", "what is this"):
 		return []step{th, say("A terminal agent that only knows about one person. Type / to see what I can do, or ask why ssh.")}
 	case has("hci", "interaction", "interface"):
-		return []step{th, say("Human–computer interaction is the part he keeps coming back to: making capable systems usable by people who did not build them. Interfaces for models that are not a chat box, and terminals, obviously.")}
+		return []step{th, say(About[1]), say(About[2])}
 	case has("claude", "anthropic", "copy"):
 		return []step{th, say("Inspired by, not affiliated with. The prompt box, the ⏺ bullets, and the spinner verbs are a homage. The content is all Andy.")}
 	}

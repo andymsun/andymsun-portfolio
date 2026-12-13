@@ -25,9 +25,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if time.Now().After(m.statusTo) {
 			m.status = ""
 		}
-		if !m.booting && !m.running() && !m.nudged && time.Since(m.lastKey) > 90*time.Second {
-			m.nudged = true
-			m.queue = append(m.queue, sayPlain("Still here. /coffee if you need a minute, Ctrl-C twice if you do not."))
+		if pose := m.welcomePose(time.Now()); pose != m.pose && !m.running() {
+			m.pose = pose
+			if m.cupTop >= 0 && m.vp.YOffset < m.cupTop+6 && m.cupTop < m.vp.YOffset+m.vp.Height {
+				m.vp.SetContent(m.content())
+			}
 		}
 		if quit := m.advance(); quit {
 			return m, tea.Quit
@@ -35,8 +37,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmds = append(cmds, tick())
 
 	case tea.MouseMsg:
+		if m.espressoClick(msg) {
+			return m, nil
+		}
 		var c tea.Cmd
 		m.vp, c = m.vp.Update(msg)
+		if tea.MouseEvent(msg).IsWheel() && m.cupTop >= 0 && m.vp.YOffset < m.cupTop+6 && m.cupTop < m.vp.YOffset+m.vp.Height {
+			m.vp.SetContent(m.content())
+		}
 		cmds = append(cmds, c)
 
 	case tea.KeyMsg:
@@ -130,8 +138,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
-		m.lastKey = time.Now()
-		m.nudged = false
 		if m.booting {
 			return m, nil
 		}
@@ -242,6 +248,10 @@ func (m *Model) submit(text string) {
 	m.menuSel = 0
 	m.transcript = append(m.transcript, m.renderUser(text))
 	m.queue = append(m.queue, m.handle(text)...)
+	if m.booting {
+		m.scrollBottom()
+		return
+	}
 	m.cmdCount++
 	if m.cmdCount%5 == 0 { // like the real one: an occasional rating prompt
 		m.queue = append(m.queue, step{kind: stAsk})
@@ -290,6 +300,9 @@ func (m *Model) advance() bool {
 			m.queue = m.queue[1:]
 			m.cur = &s
 			m.curStart = time.Now()
+			if s.kind == stAnim && s.text == "pet" {
+				m.touch = espressoTouch{at: m.curStart, side: 1}
+			}
 			m.curVerb = randVerb()
 			if m.party {
 				m.curVerb = PartyVerbs[rand.Intn(len(PartyVerbs))]
@@ -354,13 +367,43 @@ func (m *Model) stepTick() (done bool, quit bool) {
 			m.transcript = append(m.transcript, m.renderTool(s.fn, s.arg, s.res))
 			return true, false
 		}
-		m.live = m.renderToolPending(s.fn, s.arg)
+		m.live = m.renderToolPending(s.fn, s.arg, ms)
 		return false, false
 	case stCard:
-		m.transcript = append(m.transcript, m.renderCard(s.proj))
+		card := m.renderCard(s.proj)
+		if !m.skip && ms < 180 && (len(m.queue) == 0 || m.queue[0].kind != stTool) {
+			lines := strings.Split(card, "\n")
+			m.live = strings.Join(lines[:min(len(lines), 3+len(lines)*ms/180)], "\n")
+			return false, false
+		}
+		m.live = ""
+		m.transcript = append(m.transcript, card)
+		return true, false
+	case stWelcome:
+		if !m.skip && ms < s.ms {
+			m.live = m.renderWelcome(time.Now())
+			return false, false
+		}
+		m.live = ""
+		m.transcript = append(m.transcript, welcomeMark)
 		return true, false
 	case stRaw:
-		m.transcript = append(m.transcript, m.renderRaw(s.text))
+		if s.text == "now" || s.text == "now-preview" {
+			interval := 32
+			rows := len(Now)
+			if s.text == "now-preview" {
+				interval = 74
+				rows = len(startupPIDs)
+			}
+			if !m.skip && ms < rows*interval {
+				m.live = m.renderProcesses(s.text, ms/interval+1)
+				return false, false
+			}
+			m.live = ""
+			m.transcript = append(m.transcript, "\x00"+s.text)
+		} else {
+			m.transcript = append(m.transcript, m.renderRaw(s.text))
+		}
 		return true, false
 	case stPause:
 		return ms >= s.ms || m.skip, false
@@ -391,6 +434,7 @@ func (m *Model) stepTick() (done bool, quit bool) {
 		m.quitting = true
 		return true, true
 	case stAnim:
+
 		if ms >= s.ms || m.skip {
 			m.live = ""
 			return true, false
@@ -420,7 +464,7 @@ func (m *Model) stepTick() (done bool, quit bool) {
 			m.live = ""
 			return true, false
 		}
-		m.live = m.renderPicker(m.pick)
+		m.live = m.renderPicker(m.pick, ms)
 		return false, false
 	case stAsk:
 		if !m.ask && ms < 50 { // just arrived

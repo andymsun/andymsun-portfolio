@@ -24,11 +24,11 @@ type Persona struct {
 
 var Personas = map[string]Persona{
 	"claude": {
-		Key: "claude", Name: "andy code", Title: "andy@ssh.andymsun.com: ~", Model: "andy-3 (third year)",
-		Star: "✻", Prompt: ">", Bullet: "⏺", ToolDot: "⏺", ResMark: "⎿ ",
-		Placeholder: "Try \"/projects\", \"why ssh?\", or \"/agent codex\"",
+		Key: "claude", Name: "andy code", Title: "andy code", Model: "andy-3 (third year)",
+		Star: "✻", Prompt: "❯", Bullet: "⏺", ToolDot: "⏺", ResMark: "⎿ ",
+		Placeholder: "ask me something…",
 		Verbs:       Verbs, Glyphs: Glyphs, SpinEvery: 110 * time.Millisecond,
-		Accent: lipgloss.Color("#d97757"), Ok: lipgloss.Color("#7fb069"),
+		Accent: lipgloss.Color("#e58b6c"), Ok: lipgloss.Color("#91be8b"),
 		SpinnerMeta: func(s, t int) string { return "(" + itoa(s) + "s · ↑ " + itoa(t) + " tokens · esc to interrupt)" },
 		ToolCall:    func(fn, arg string) (string, string) { return fn + "(" + arg + ")", "" },
 	},
@@ -53,7 +53,7 @@ var Personas = map[string]Persona{
 		Verbs:       []string{"Reticulating splines", "Warming up the flux capacitor", "Consulting the coffee", "Untangling the shuttlecocks", "Asking Andy nicely", "Defragmenting the semester", "Polishing the pixels"},
 		Glyphs:      []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"},
 		SpinEvery:   80 * time.Millisecond,
-		Accent:      lipgloss.Color("#7aa2f7"), Ok: lipgloss.Color("#7fb069"),
+		Accent:      lipgloss.Color("#7aa2f7"), Ok: lipgloss.Color("#91be8b"),
 		SpinnerMeta: func(s, t int) string { return "(esc to cancel, " + itoa(s) + "s)" },
 		ToolCall: func(fn, arg string) (string, string) {
 			if fn == "Bash" {
@@ -83,13 +83,92 @@ func itoa(n int) string {
 	return string(b)
 }
 
-// Cup is the mascot: a coffee cup in half blocks, steam alternating between frames.
-var cupBody = []string{" ▗▟█████▙▖  ", " ▐███████▌▙ ", " ▝▜█████▛▘▛ ", "  ▀▀▀▀▀▀▀   "}
-var cupSteam = []string{"   ) ) )    ", "   ( ( (    "}
+// Espresso uses the stepped silhouette and palette of Andy Code's idle sprite.
+// A half block is approximately square in a terminal cell.
+type espressoPose struct {
+	steam string
+	eyes  string
+	look  int
+	hop   bool
+	empty int // unfilled rows while pouring
+}
 
-func cupFrame(t time.Time) []string {
-	steam := cupSteam[(t.UnixMilli()/700)%2]
-	return append([]string{steam}, cupBody...)
+func idleEspresso(t time.Time) espressoPose {
+	ms := t.UnixMilli() % 8400
+	switch {
+	case ms < 1440:
+		return espressoPose{steam: []string{"     ˙", "     ⡜", "    ⠜ ˙", "    ⠁ ⡜", "     ⠜", "     ˙"}[ms/240]}
+	case ms >= 2410 && ms < 2550:
+		return espressoPose{eyes: "─"}
+	case ms >= 4750 && ms < 5520:
+		return espressoPose{look: 1}
+	case ms >= 5520 && ms < 5650:
+		return espressoPose{eyes: "─"}
+	}
+	return espressoPose{}
+}
+
+func (m *Model) welcomePose(now time.Time) espressoPose {
+	if pose, ok := m.touch.reaction(now); ok {
+		return pose
+	}
+	if m.cur != nil && !m.skip {
+		switch m.cur.kind {
+		case stWelcome:
+			switch ms := now.Sub(m.curStart).Milliseconds(); {
+			case ms < 120:
+				return espressoPose{eyes: "─"}
+			case ms < 320:
+				return espressoPose{hop: true}
+			case ms < 560:
+				return espressoPose{steam: "   ˙  ✦  ˙", eyes: "^"}
+			default:
+				return espressoPose{steam: "      ˙", look: 1}
+			}
+		case stType:
+			return espressoPose{look: 1}
+		case stThink:
+			return espressoPose{steam: []string{"    ˙", "    ˙ ˙", "    ˙ ˙ ˙"}[now.Sub(m.curStart).Milliseconds()/210%3]}
+		}
+	}
+	return idleEspresso(now)
+}
+
+func (m *Model) cup(pose espressoPose) string {
+	const roast = lipgloss.Color("#5c3621")
+	cream := m.st.Fg.Foreground(lipgloss.Color("#f6e7d4"))
+	rim := m.st.Fg.Foreground(lipgloss.Color("#d9925c")).Background(lipgloss.Color("#be7646"))
+	body := m.st.Fg.Foreground(roast)
+	base := body.Background(lipgloss.Color("#462818"))
+	eye := pose.eyes
+	if eye == "" {
+		eye = "▄"
+	}
+	face := roast
+	if pose.empty >= 2 {
+		face = "#925e42"
+	}
+	eyes := cream.Background(face).Render(eye + "   " + eye)
+	cheek := m.st.Fg.Foreground(face)
+	top, lower := body, body
+	if pose.empty >= 1 {
+		top = body.Foreground(lipgloss.Color("#925e42"))
+	}
+	if pose.empty >= 3 {
+		lower = cheek
+	}
+	rows := []string{
+		cream.Render(pose.steam),
+		cream.Render("█") + rim.Render("▀▀▀▀▀▀▀▀▀▀▀"),
+		cream.Render("▐") + top.Render("██████████▌"),
+		" " + cream.Render("█") + cheek.Render(strings.Repeat("█", 1+pose.look)) + eyes + cheek.Render(strings.Repeat("█", 3-pose.look)),
+		" " + cream.Render("▐") + lower.Render("████████▌"),
+		"  " + cream.Render("▐") + base.Render("▀▀▀▀▀▀▀"),
+	}
+	if pose.hop {
+		rows = append(rows[1:], "            ")
+	}
+	return strings.Join(rows, "\n")
 }
 
 // gradient colours each rune of s from one hex colour to another, for the agy wordmark.

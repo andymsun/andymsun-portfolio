@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // A picker is the tiny menu the real CLI shows for /model or /config: a
@@ -40,66 +41,51 @@ func (m *Model) dotStyle(dot string) string {
 	return " "
 }
 
-func (m *Model) renderPicker(p *picker) string {
+func (m *Model) renderPicker(p *picker, ms int) string {
 	st := m.st
 	var b strings.Builder
-	b.WriteString(st.Fg.Render(p.Title))
-	if p.Hint != "" {
-		b.WriteString("  " + st.Dim.Render(p.Hint))
+	width := max(16, min(94, m.width-6))
+	title := st.Bold.Render(p.Title)
+	if p.Hint != "" && width > 55 {
+		title += "  " + st.Dim.Render(p.Hint)
 	}
-	b.WriteString("\n")
-	maxLabel := 0
+	b.WriteString(sideBySide(title, st.Dim.Render(fmt.Sprintf("%d / %d", p.Sel+1, len(p.Items))), width) + "\n\n")
+	labelW := 0
 	for _, it := range p.Items {
-		if w := lipgloss.Width(it.Label); w > maxLabel {
-			maxLabel = w
-		}
+		labelW = max(labelW, lipgloss.Width(it.Label))
 	}
-	// window of at most 10 rows around the selection
-	start := 0
-	if len(p.Items) > 10 && p.Sel > 4 {
-		start = p.Sel - 4
-		if start > len(p.Items)-10 {
-			start = len(p.Items) - 10
-		}
-	}
-	end := start + 10
-	if end > len(p.Items) {
-		end = len(p.Items)
-	}
-	// room for the description: the box has 2 cells of border, 2 of padding, then "1. ● label  "
-	descW := m.textWidth() - 4 - 3 - 2 - maxLabel - 2
-	if descW < 12 {
-		descW = 12
-	}
-	for i := start; i < end; i++ {
+	limit := min(len(p.Items), max(1, min(10, m.vp.Height-8)))
+	start := min(max(0, p.Sel-limit/2), len(p.Items)-limit)
+	for i := start; i < start+limit; i++ {
 		it := p.Items[i]
-		num := st.Dimmer.Render(fmt.Sprintf("%d.", i+1))
-		if i >= 9 {
-			num = "  "
+		prefix := "   "
+		if i < 9 {
+			prefix = st.Dim.Render(fmt.Sprintf("%d  ", i+1))
 		}
-		label := it.Label + strings.Repeat(" ", maxLabel-lipgloss.Width(it.Label))
-		desc := it.Desc
-		if r := []rune(desc); len(r) > descW {
-			desc = string(r[:descW-1]) + "…"
-		}
-		row := fmt.Sprintf("%s %s %s  %s", num, m.dotStyle(it.Dot), label, st.Dim.Render(desc))
+		name, desc := st.Fg, st.Dim
 		if i == p.Sel {
-			row = fmt.Sprintf("%s %s %s  %s", st.Clay.Render("›"), m.dotStyle(it.Dot), st.Clay.Render(label), st.Fg.Render(desc))
+			prefix = st.Clay.Render("❯  ")
+			name, desc = st.Clay.Bold(true), st.Fg
 		}
-		b.WriteString(row + "\n")
+		if it.Dot != "" {
+			prefix += m.dotStyle(it.Dot) + " "
+		}
+		label := it.Label + strings.Repeat(" ", labelW-lipgloss.Width(it.Label))
+		row := prefix + name.Render(label)
+		if room := width - lipgloss.Width(row) - 2; room > 6 && (p.Sel != 0 || ms >= (i-start)*23) {
+			row += "  " + desc.Render(ansi.Truncate(it.Desc, room, "…"))
+		}
+		b.WriteString(ansi.Truncate(row, width, "…") + "\n")
 	}
-	if len(p.Items) > 10 {
-		b.WriteString(st.Dimmer.Render(fmt.Sprintf("↑↓ · %d of %d", p.Sel+1, len(p.Items))) + "\n")
-	}
-	b.WriteString(st.Dimmer.Render("enter to choose · esc to close"))
-	return st.Box.BorderForeground(st.DimmerColor).Render(b.String())
+	b.WriteString("\n" + st.Dim.Render(ansi.Truncate("↑↓ move   enter select   esc back", width, "…")))
+	return st.Box.Width(width + 2).BorderForeground(st.DimmerColor).Render(b.String())
 }
 
 // ---- the pickers ----------------------------------------------------------
 
 func statusDot(s string) string {
 	switch s {
-	case "shipped", "active", "done":
+	case "shipped", "live", "in use", "done":
 		return "green"
 	case "wip", "paused":
 		return "yellow"
@@ -110,15 +96,15 @@ func statusDot(s string) string {
 }
 
 func (m *Model) projectPicker() *picker {
-	p := &picker{Title: "Projects", Hint: "green shipped · yellow in progress or paused · red abandoned"}
+	p := &picker{Title: "projects"}
 	for i := range Projects {
 		pr := &Projects[i]
-		p.Items = append(p.Items, pickItem{Label: pr.Name, Desc: pr.Year + " · " + pr.Blurb, Dot: statusDot(pr.Status),
+		p.Items = append(p.Items, pickItem{Label: pr.Name, Desc: pr.Blurb,
 			Run: func(m *Model) []step {
 				return []step{tool("Read", pr.File, fmt.Sprintf("Read %d lines", pr.Lines)), card(pr)}
 			}})
 	}
-	p.Items = append(p.Items, pickItem{Label: "all of them", Desc: "spawn a subagent per project and read every file", Dot: "",
+	p.Items = append(p.Items, pickItem{Label: "all of them", Desc: "read every project", Dot: "",
 		Run: func(m *Model) []step { return m.handle("/projects all") }})
 	return p
 }
