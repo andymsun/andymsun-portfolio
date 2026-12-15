@@ -60,3 +60,63 @@ code {
   outline: 1px solid #ce936a;
   outline-offset: 2px;
 }
+
+main {
+  position: relative;
+}
+
+.window-dots {
+  position: absolute;
+  bottom: calc(100% + 0.15rem);
+  left: -5px;
+  display: flex;
+}
+
+.window-dots button {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.window-dots button::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+  content: '';
+}
+
+.window-dots [data-trick="fling"] { --dot: #8b635c; }
+.window-dots [data-trick="squash"] { --dot: #8d785a; }
+.window-dots [data-trick="stretch"] { --dot: #747c61; }
+
+.window-dots button:enabled { cursor: pointer; }
+.window-dots button:enabled:hover::before { filter: brightness(1.5); }
+.window-dots button:focus-visible { outline: 1px solid var(--dot); }
+.window-dots button[data-playing]:hover { cursor: none; }
+
+.cursor-trick {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  font: 48px/1 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+.cursor-trick > * {
+  position: absolute;
+  margin: 0;
+  user-select: none;
+}
+
+.cursor-trick svg {
+  width: 18px;
+  height: 23px;
+  transform-origin: top left;
+}

@@ -50,6 +50,11 @@
       <code id="ssh-command">ssh ssh.andymsun.com</code>
       <button id="copy-btn" type="button" aria-label="Copy SSH command">[<span class="copy-text">copy</span>]</button>
     </div>
+    <div class="window-dots" role="group" aria-label="Cursor tricks">
+      <button type="button" data-trick="fling" aria-label="Fling cursor" disabled></button>
+      <button type="button" data-trick="squash" aria-label="Squash cursor" disabled></button>
+      <button type="button" data-trick="stretch" aria-label="Stretch cursor" disabled></button>
+    </div>
   </main>
 
   <script>
@@ -83,5 +88,6 @@
       }
     });
   </script>
+  <script src="cursor-tricks.js" defer></script>
 </body>
 </html>
