@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andy Sun | Projects</title>
-  <meta name="description" content="Andy Sun’s personal site. Play Crema, a browser coffee simulator, or explore the rest of the portfolio over SSH." />
+  <title>Andy Sun</title>
+  <meta name="description" content="Andy Sun’s personal site. Visit over SSH: ssh ssh.andymsun.com." />
   <link rel="canonical" href="https://andymsun.com/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Andy Sun | Projects" />
-  <meta property="og:description" content="Play Crema, a browser coffee simulator, or explore the rest of Andy Sun’s portfolio over SSH." />
+  <meta property="og:title" content="Andy Sun" />
+  <meta property="og:description" content="Andy Sun’s personal site. Visit over SSH: ssh ssh.andymsun.com." />
   <meta property="og:url" content="https://andymsun.com/" />
   <script type="application/ld+json">
     {
@@ -39,24 +39,12 @@
       ]
     }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500&display=swap"
-    rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <div class="noise"></div>
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
-
-  <main class="portfolio-main">
-    <header class="portfolio-intro">
-      <h1>Andy Sun</h1>
-      <p>hey, i’m Andy. here’s some stuff i’ve made.</p>
-    </header>
+  <main>
+    <h1>Andy Sun</h1>
 
     <div class="terminal-card">
       <div class="terminal-dots">
@@ -69,7 +57,7 @@
           <span class="prompt-symbol">$</span>
           <code id="ssh-command">ssh ssh.andymsun.com</code>
         </div>
-        <button id="copy-btn" class="copy-btn" aria-label="Copy SSH command">
+        <button id="copy-btn" class="copy-btn" aria-label="Copy SSH command" type="button">
           <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -85,18 +73,6 @@
 
     </div>
 
-    <section class="portfolio-projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">projects</h2>
-      <article class="portfolio-project">
-        <h3><a href="/projects/crema/">Crema</a></h3>
-        <p>A coffee simulator you can play in your browser. Weigh the beans, pull a shot, and see what happens if you move the cup.</p>
-        <a href="https://crema.andymsun.com/">play Crema</a>
-      </article>
-    </section>
-
-    <footer class="portfolio-footer">
-      <a href="https://github.com/andymsun">GitHub · andymsun</a>
-    </footer>
   </main>
 
   <!-- Hand that swats the cursor -->

@@ -8,139 +8,77 @@
 }
 
 :root {
-  --bg: #0a0a0c;
-  --card-bg: #111115;
-  --card-border: #1e1e24;
-  --text-primary: #e4e4e7;
-  --text-muted: #71717a;
-  --accent: #a78bfa;
-  --accent-dim: rgba(167, 139, 250, 0.12);
-  --green: #4ade80;
-  --yellow: #facc15;
-  --red: #f87171;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg: #17110e;
+  --card-bg: #211813;
+  --card-border: #594237;
+  --text-primary: #f7e5d0;
+  --text-muted: #c6a789;
+  --accent: #dda978;
+  --accent-dim: rgba(189, 127, 82, 0.21);
+  --green: #c2c998;
+  --yellow: #a4734c;
+  --red: #884c36;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: Georgia, 'Times New Roman', serif;
 }
 
 html, body {
   height: 100%;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 50% 46%, #291a13, var(--bg) 62%);
   color: var(--text-primary);
-  font-family: var(--font-sans);
-  overflow: hidden;
-}
-
-/* ── Ambient Effects ───────────────────────────────── */
-.noise {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-.glow {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.15;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.glow-1 {
-  width: 500px;
-  height: 500px;
-  background: var(--accent);
-  top: -200px;
-  right: -100px;
-  animation: float-1 20s ease-in-out infinite;
-}
-
-.glow-2 {
-  width: 400px;
-  height: 400px;
-  background: #6366f1;
-  bottom: -150px;
-  left: -100px;
-  animation: float-2 25s ease-in-out infinite;
-}
-
-@keyframes float-1 {
-  0%, 100% { transform: translate(0, 0); }
-  33% { transform: translate(-40px, 60px); }
-  66% { transform: translate(30px, -30px); }
-}
-
-@keyframes float-2 {
-  0%, 100% { transform: translate(0, 0); }
-  33% { transform: translate(50px, -40px); }
-  66% { transform: translate(-30px, 50px); }
+  font-family: var(--font-mono);
 }
 
 /* ── Layout ────────────────────────────────────────── */
 main {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.9rem;
   min-height: 100vh;
-  padding: 1.5rem;
+  min-height: 100svh;
+  padding: 1rem;
   position: relative;
   z-index: 1;
+}
+
+h1 {
+  color: var(--text-muted);
+  font: normal 1.25rem/1.2 var(--font-serif);
+  letter-spacing: 0.035em;
 }
 
 /* ── Terminal Card ─────────────────────────────────── */
 .terminal-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 0;
-  max-width: 520px;
+  max-width: 430px;
   width: 100%;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.03),
     0 4px 24px rgba(0, 0, 0, 0.4),
     0 0 80px -20px var(--accent-dim);
-  animation: card-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-}
-
-.terminal-card:hover {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.05),
-    0 8px 40px rgba(0, 0, 0, 0.5),
-    0 0 120px -20px rgba(167, 139, 250, 0.15);
-  transform: translateY(-2px);
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 /* ── Traffic Light Dots ──────────────────────────── */
 .terminal-dots {
   display: flex;
-  gap: 7px;
-  padding: 14px 16px 0;
+  gap: 6px;
+  padding: 12px 16px 0;
 }
 
 .dot {
-  width: 11px;
-  height: 11px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 
 .dot-red { background: var(--red); }
 .dot-yellow { background: var(--yellow); }
-.dot-green { background: var(--green); }
+.dot-green { background: #795c43; }
 
 /* ── Terminal Body ─────────────────────────────────── */
 .terminal-body {
@@ -148,13 +86,13 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 20px 22px;
+  padding: 13px 16px 16px;
 }
 
 .prompt-line {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -174,8 +112,7 @@ code {
   color: var(--text-primary);
   letter-spacing: 0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
 }
 
 /* ── Copy Button ───────────────────────────────────── */
@@ -183,7 +120,10 @@ code {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 7px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
   background: transparent;
   border: 1px solid var(--card-border);
   border-radius: 6px;
@@ -200,6 +140,11 @@ code {
   color: var(--text-primary);
   border-color: rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.04);
+}
+
+.copy-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .copy-btn:active {
@@ -221,8 +166,8 @@ code {
 
 .copy-btn.copied {
   color: var(--green);
-  border-color: rgba(74, 222, 128, 0.3);
-  background: rgba(74, 222, 128, 0.06);
+  border-color: rgba(194, 201, 152, 0.35);
+  background: rgba(194, 201, 152, 0.08);
 }
 
 /* ── Red Dot Easter Egg ────────────────────────────── */
@@ -262,28 +207,28 @@ code {
 }
 
 .dot-red.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(248, 113, 113, 0.5);
+  box-shadow: 0 0 8px 2px rgba(165, 83, 54, 0.45);
   transform: scale(1.15);
 }
 
 .dot-yellow.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(250, 204, 21, 0.5);
+  box-shadow: 0 0 8px 2px rgba(193, 138, 88, 0.45);
   transform: scale(1.15);
 }
 
 .dot-green.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(74, 222, 128, 0.5);
+  box-shadow: 0 0 8px 2px rgba(221, 169, 120, 0.45);
   transform: scale(1.15);
 }
 
 /* ── Responsive ────────────────────────────────────── */
 @media (max-width: 480px) {
   .terminal-body {
-    padding: 16px 14px 18px;
+    padding: 10px 12px 12px;
   }
 
   code {
-    font-size: 0.82rem;
+    font-size: clamp(0.67rem, 3.5vw, 0.89rem);
   }
 
   .copy-text {
@@ -293,88 +238,4 @@ code {
   .copy-btn {
     padding: 6px 8px;
   }
-}
-
-/* Public portfolio, alongside the SSH entry point. */
-html:has(.portfolio-main),
-body:has(.portfolio-main) {
-  height: auto;
-  overflow-x: clip;
-  overflow-y: auto;
-}
-
-.portfolio-main {
-  flex-direction: column;
-  gap: clamp(1.25rem, 4vw, 2rem);
-  min-height: 100svh;
-  padding-block: clamp(2rem, 6vh, 4rem);
-}
-
-.portfolio-intro,
-.portfolio-projects,
-.portfolio-footer,
-.portfolio-detail {
-  width: min(100%, 520px);
-}
-
-.portfolio-intro h1,
-.portfolio-detail h1 {
-  font-family: var(--font-mono);
-  font-size: clamp(1.8rem, 6vw, 2.5rem);
-  line-height: 1.15;
-  margin-bottom: 0.5rem;
-}
-
-.portfolio-main p {
-  color: #a1a1aa;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.portfolio-main a {
-  color: var(--accent);
-  text-underline-offset: 0.2em;
-}
-
-.portfolio-main a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
-.portfolio-projects h2,
-.portfolio-detail h2 {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  margin-bottom: 0.6rem;
-}
-
-.portfolio-project {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 1rem 1.2rem;
-}
-
-.portfolio-project h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.35rem;
-}
-
-.portfolio-project p {
-  margin-bottom: 0.65rem;
-}
-
-.portfolio-footer,
-.portfolio-detail nav {
-  font: 0.8rem var(--font-mono);
-}
-
-.portfolio-detail nav,
-.portfolio-detail header,
-.portfolio-detail section {
-  margin-bottom: 1.25rem;
-}
-
-.portfolio-detail p + p {
-  margin-top: 0.75rem;
 }
