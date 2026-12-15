@@ -294,3 +294,87 @@ code {
     padding: 6px 8px;
   }
 }
+
+/* Public portfolio, alongside the SSH entry point. */
+html:has(.portfolio-main),
+body:has(.portfolio-main) {
+  height: auto;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.portfolio-main {
+  flex-direction: column;
+  gap: clamp(1.25rem, 4vw, 2rem);
+  min-height: 100svh;
+  padding-block: clamp(2rem, 6vh, 4rem);
+}
+
+.portfolio-intro,
+.portfolio-projects,
+.portfolio-footer,
+.portfolio-detail {
+  width: min(100%, 520px);
+}
+
+.portfolio-intro h1,
+.portfolio-detail h1 {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+
+.portfolio-main p {
+  color: #a1a1aa;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.portfolio-main a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.portfolio-main a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.portfolio-projects h2,
+.portfolio-detail h2 {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+}
+
+.portfolio-project {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+
+.portfolio-project h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+}
+
+.portfolio-project p {
+  margin-bottom: 0.65rem;
+}
+
+.portfolio-footer,
+.portfolio-detail nav {
+  font: 0.8rem var(--font-mono);
+}
+
+.portfolio-detail nav,
+.portfolio-detail header,
+.portfolio-detail section {
+  margin-bottom: 1.25rem;
+}
+
+.portfolio-detail p + p {
+  margin-top: 0.75rem;
+}

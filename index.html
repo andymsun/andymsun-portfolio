@@ -4,8 +4,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andy Sun</title>
-  <meta name="description" content="Andy Sun — ssh ssh.andymsun.com" />
+  <title>Andy Sun | Projects</title>
+  <meta name="description" content="Andy Sun’s personal site. Play Crema, a browser coffee simulator, or explore the rest of the portfolio over SSH." />
+  <link rel="canonical" href="https://andymsun.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Andy Sun | Projects" />
+  <meta property="og:description" content="Play Crema, a browser coffee simulator, or explore the rest of Andy Sun’s portfolio over SSH." />
+  <meta property="og:url" content="https://andymsun.com/" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://andymsun.com/#website",
+          "name": "Andy Sun",
+          "url": "https://andymsun.com/"
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://andymsun.com/#profile",
+          "url": "https://andymsun.com/",
+          "isPartOf": { "@id": "https://andymsun.com/#website" },
+          "mainEntity": { "@id": "https://andymsun.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://andymsun.com/#person",
+          "name": "Andy Sun",
+          "alternateName": "andymsun",
+          "url": "https://andymsun.com/",
+          "sameAs": ["https://github.com/andymsun"]
+        }
+      ]
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -19,7 +52,12 @@
   <div class="glow glow-1"></div>
   <div class="glow glow-2"></div>
 
-  <main>
+  <main class="portfolio-main">
+    <header class="portfolio-intro">
+      <h1>Andy Sun</h1>
+      <p>hey, i’m Andy. here’s some stuff i’ve made.</p>
+    </header>
+
     <div class="terminal-card">
       <div class="terminal-dots">
         <span class="dot dot-red" id="dot-red"></span>
@@ -46,6 +84,19 @@
       </div>
 
     </div>
+
+    <section class="portfolio-projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">projects</h2>
+      <article class="portfolio-project">
+        <h3><a href="/projects/crema/">Crema</a></h3>
+        <p>A coffee simulator you can play in your browser. Weigh the beans, pull a shot, and see what happens if you move the cup.</p>
+        <a href="https://crema.andymsun.com/">play Crema</a>
+      </article>
+    </section>
+
+    <footer class="portfolio-footer">
+      <a href="https://github.com/andymsun">GitHub · andymsun</a>
+    </footer>
   </main>
 
   <!-- Hand that swats the cursor -->
