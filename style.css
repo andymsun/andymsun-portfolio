@@ -1,241 +1,62 @@
-/* ── Reset & Base ───────────────────────────────────── */
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 :root {
-  --bg: #17110e;
-  --card-bg: #211813;
-  --card-border: #594237;
-  --text-primary: #f7e5d0;
-  --text-muted: #c6a789;
-  --accent: #dda978;
-  --accent-dim: rgba(189, 127, 82, 0.21);
-  --green: #c2c998;
-  --yellow: #a4734c;
-  --red: #884c36;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+  background: #151413;
+  color: #e7ded5;
+  font: clamp(0.8rem, 3.8vw, 0.95rem)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-html, body {
-  height: 100%;
-  background: radial-gradient(ellipse at 50% 46%, #291a13, var(--bg) 62%);
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-}
-
-/* ── Layout ────────────────────────────────────────── */
-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
+body {
+  display: grid;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 1rem;
-  position: relative;
-  z-index: 1;
+  margin: 0;
+  place-items: center;
+  padding-inline: 0.75rem;
 }
 
 h1 {
-  color: var(--text-muted);
-  font: normal 1.25rem/1.2 var(--font-serif);
-  letter-spacing: 0.035em;
+  margin: 0;
+  color: #a79a8f;
+  font: inherit;
+  font-size: 0.85em;
+  text-transform: lowercase;
 }
 
-/* ── Terminal Card ─────────────────────────────────── */
-.terminal-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 0;
-  max-width: 430px;
-  width: 100%;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.03),
-    0 4px 24px rgba(0, 0, 0, 0.4),
-    0 0 80px -20px var(--accent-dim);
-}
-
-/* ── Traffic Light Dots ──────────────────────────── */
-.terminal-dots {
+.terminal-line {
   display: flex;
-  gap: 6px;
-  padding: 12px 16px 0;
+  align-items: baseline;
+  gap: 0.55em;
+  white-space: nowrap;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.dot-red { background: var(--red); }
-.dot-yellow { background: var(--yellow); }
-.dot-green { background: #795c43; }
-
-/* ── Terminal Body ─────────────────────────────────── */
-.terminal-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 16px 16px;
-}
-
-.prompt-line {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.prompt-symbol {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 600;
-  flex-shrink: 0;
-  user-select: none;
+.prompt {
+  color: #ce936a;
 }
 
 code {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-
+  font: inherit;
 }
 
-/* ── Copy Button ───────────────────────────────────── */
-.copy-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  min-width: 44px;
+#copy-btn {
+  min-width: 6em;
   min-height: 44px;
-  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
   background: transparent;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  color: #a79a8f;
+  font: inherit;
+  font-size: 0.88em;
+  text-align: right;
   cursor: pointer;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-  user-select: none;
 }
 
-.copy-btn:hover {
-  color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.04);
+#copy-btn:hover,
+#copy-btn.copied {
+  color: #e7ded5;
 }
 
-.copy-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.copy-btn:active {
-  transform: scale(0.96);
-}
-
-.copy-btn .icon-check {
-  display: none;
-  color: var(--green);
-}
-
-.copy-btn.copied .icon-copy {
-  display: none;
-}
-
-.copy-btn.copied .icon-check {
-  display: block;
-}
-
-.copy-btn.copied {
-  color: var(--green);
-  border-color: rgba(194, 201, 152, 0.35);
-  background: rgba(194, 201, 152, 0.08);
-}
-
-/* ── Red Dot Easter Egg ────────────────────────────── */
-.hide-cursor,
-.hide-cursor * {
-  cursor: none !important;
-}
-
-.swat-hand,
-.smash-hammer,
-.pinch-hand {
-  position: fixed;
-  z-index: 9999;
-  pointer-events: none;
-  display: none;
-  opacity: 0;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
-  will-change: transform, opacity, top, left;
-}
-
-.smash-hammer {
-  transform-origin: bottom right;
-}
-
-.fake-cursor {
-  position: fixed;
-  z-index: 9998;
-  pointer-events: none;
-  display: none;
-  opacity: 0;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
-  will-change: transform, opacity, top, left;
-}
-
-.dot-red, .dot-yellow, .dot-green {
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.dot-red.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(165, 83, 54, 0.45);
-  transform: scale(1.15);
-}
-
-.dot-yellow.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(193, 138, 88, 0.45);
-  transform: scale(1.15);
-}
-
-.dot-green.dot-hover {
-  box-shadow: 0 0 8px 2px rgba(221, 169, 120, 0.45);
-  transform: scale(1.15);
-}
-
-/* ── Responsive ────────────────────────────────────── */
-@media (max-width: 480px) {
-  .terminal-body {
-    padding: 10px 12px 12px;
-  }
-
-  code {
-    font-size: clamp(0.67rem, 3.5vw, 0.89rem);
-  }
-
-  .copy-text {
-    display: none;
-  }
-
-  .copy-btn {
-    padding: 6px 8px;
-  }
+#copy-btn:focus-visible {
+  outline: 1px solid #ce936a;
+  outline-offset: 2px;
 }
