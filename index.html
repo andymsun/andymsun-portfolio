@@ -51,11 +51,47 @@
       <button id="copy-btn" type="button" aria-label="Copy SSH command">[<span class="copy-text">copy</span>]</button>
     </div>
     <div class="window-dots" role="group" aria-label="Cursor tricks">
-      <button type="button" data-trick="fling" aria-label="Fling cursor" disabled></button>
-      <button type="button" data-trick="squash" aria-label="Squash cursor" disabled></button>
-      <button type="button" data-trick="stretch" aria-label="Stretch cursor" disabled></button>
+      <button type="button" id="dot-red" class="dot-red" data-trick="fling" aria-label="Fling cursor" disabled></button>
+      <button type="button" id="dot-yellow" class="dot-yellow" data-trick="squash" aria-label="Squash cursor" disabled></button>
+      <button type="button" id="dot-green" class="dot-green" data-trick="stretch" aria-label="Stretch cursor" disabled></button>
     </div>
   </main>
+
+  <!-- Hand that swats the cursor -->
+  <div id="swat-hand" class="swat-hand" aria-hidden="true"
+    style="font-size: 64px; line-height: 1; user-select: none; display: flex; align-items: center; justify-content: center;">
+    <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/270a.svg"
+      style="width: 1em; height: 1em; pointer-events: none;" alt="" />
+  </div>
+
+  <!-- Hammer that smashes the cursor -->
+  <div id="smash-hammer" class="smash-hammer" aria-hidden="true"
+    style="font-size: 80px; line-height: 1; user-select: none; display: flex; align-items: center; justify-content: center;">
+    <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f528.svg"
+      style="width: 1em; height: 1em; pointer-events: none;" alt="" />
+  </div>
+
+  <!-- Pinching hands for green dot -->
+  <div id="pinch-left" class="pinch-hand" aria-hidden="true"
+    style="font-size: 50px; line-height: 1; user-select: none; display: flex; align-items: center; justify-content: center;">
+    <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f90f.svg"
+      style="width: 1em; height: 1em; pointer-events: none;" alt="" />
+  </div>
+  <div id="pinch-right" class="pinch-hand" aria-hidden="true"
+    style="font-size: 50px; line-height: 1; user-select: none; display: flex; align-items: center; justify-content: center;">
+    <div style="transform: scaleX(-1); display: flex; align-items: center; justify-content: center;">
+      <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f90f.svg"
+        style="width: 1em; height: 1em; pointer-events: none;" alt="" />
+    </div>
+  </div>
+
+  <!-- Fake cursor that gets thrown -->
+  <div id="fake-cursor" class="fake-cursor" aria-hidden="true">
+    <svg width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 1L1 19L5.5 14.5L9.5 22L13 20L9 12.5L15 12.5L1 1Z" fill="white" stroke="black" stroke-width="1.5"
+        stroke-linejoin="round" />
+    </svg>
+  </div>
 
   <script>
     const btn = document.getElementById('copy-btn');

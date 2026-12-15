@@ -98,25 +98,56 @@ main {
 .window-dots button:enabled { cursor: pointer; }
 .window-dots button:enabled:hover::before { filter: brightness(1.5); }
 .window-dots button:focus-visible { outline: 1px solid var(--dot); }
-.window-dots button[data-playing]:hover { cursor: none; }
 
-.cursor-trick {
+/* ── Red Dot Easter Egg ────────────────────────────── */
+.hide-cursor,
+.hide-cursor * {
+  cursor: none !important;
+}
+
+.swat-hand,
+.smash-hammer,
+.pinch-hand {
   position: fixed;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
+  z-index: 9999;
   pointer-events: none;
-  font: 48px/1 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  display: none;
+  opacity: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+  will-change: transform, opacity, top, left;
 }
 
-.cursor-trick > * {
-  position: absolute;
-  margin: 0;
-  user-select: none;
+.smash-hammer {
+  transform-origin: bottom right;
 }
 
-.cursor-trick svg {
-  width: 18px;
-  height: 23px;
-  transform-origin: top left;
+.fake-cursor {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+  will-change: transform, opacity, top, left;
 }
+
+.dot-red, .dot-yellow, .dot-green {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dot-red.dot-hover {
+  box-shadow: 0 0 8px 2px rgba(165, 83, 54, 0.45);
+  transform: scale(1.15);
+}
+
+.dot-yellow.dot-hover {
+  box-shadow: 0 0 8px 2px rgba(193, 138, 88, 0.45);
+  transform: scale(1.15);
+}
+
+.dot-green.dot-hover {
+  box-shadow: 0 0 8px 2px rgba(221, 169, 120, 0.45);
+  transform: scale(1.15);
+}
+
+.window-dots button:disabled { cursor: default !important; }
